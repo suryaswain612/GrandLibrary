@@ -73,9 +73,9 @@
 
         public async Task<string> GenerateRefreshToken(User user)
         {
-            await userManager.RemoveAuthenticationTokenAsync(user, "TodoSwitch", "RefreshToken");
-            var newRefreshToken = await userManager.GenerateUserTokenAsync(user, "TodoSwitch", "RefreshToken");
-            IdentityResult result = await userManager.SetAuthenticationTokenAsync(user, "TodoSwitch", "RefreshToken", newRefreshToken);
+            await userManager.RemoveAuthenticationTokenAsync(user, "GrandLibrary", "RefreshToken");
+            var newRefreshToken = await userManager.GenerateUserTokenAsync(user, "GrandLibrary", "RefreshToken");
+            IdentityResult result = await userManager.SetAuthenticationTokenAsync(user, "GrandLibrary", "RefreshToken", newRefreshToken);
 
             if (!result.Succeeded)
             {
