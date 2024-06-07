@@ -57,6 +57,7 @@
                     options.Password.RequireUppercase = false;
                 })
                 .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddDefaultTokenProviders()
                 .AddTokenProvider("GrandLibrary", typeof(DataProtectorTokenProvider<User>));
 
             return services;
