@@ -25,9 +25,54 @@
             _user = user;
         }
 
+        public DbSet<Book> Books { get; set; }
+        public DbSet<BookGenre> BookGenres { get; set; }
+        public DbSet<UserBookInteraction> UserBookInteractions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Book>(builder =>
+            {
+                builder.HasKey(x => x.Id);
+                builder.Property(x => x.OpenLibraryId).IsRequired();
+                builder.Property(x => x.Title).IsRequired();
+
+                builder.HasIndex(x => x.OpenLibraryId).IsUnique();
+            });
+
+            modelBuilder.Entity<BookGenre>(builder =>
+            {
+                builder.HasKey(x => new { x.BookId, x.GenreId });
+
+                builder.HasOne(x => x.Book)
+                    .WithMany(x => x.BookGenres)
+                    .HasForeignKey(x => x.BookId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                builder.HasOne(x => x.Genre)
+                    .WithMany()
+                    .HasForeignKey(x => x.GenreId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<UserBookInteraction>(builder =>
+            {
+                builder.HasKey(x => x.Id);
+
+                builder.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                builder.HasOne(x => x.Book)
+                    .WithMany(x => x.UserInteractions)
+                    .HasForeignKey(x => x.BookId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                builder.HasIndex(x => new { x.UserId, x.BookId }).IsUnique();
+            });
 
             ApplySoftDelete(modelBuilder);
 
@@ -74,7 +119,7 @@
             }
         }
 
-        private void ApplySoftDelete(ModelBuilder modelBuilder) 
+        private void ApplySoftDelete(ModelBuilder modelBuilder)
         {
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
