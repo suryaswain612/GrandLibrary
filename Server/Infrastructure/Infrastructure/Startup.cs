@@ -1,6 +1,8 @@
 ﻿namespace Infrastructure
 {
+    using System.Net;
     using System.Text;
+    using System.Net.Http.Headers;
 
     using Microsoft.AspNetCore.Identity;
     using Microsoft.IdentityModel.Tokens;
@@ -16,10 +18,14 @@
 
     using Models;
 
-    using Infrastructure.Services.Identity;
+    using Infrastructure.Services.Book;
     using Infrastructure.Services.Token;
+    using Infrastructure.Services.Identity;
 
     using Application.Interfaces;
+
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
 
     public static class Startup
     {
@@ -39,6 +45,28 @@
             services
                 .AddTransient<IMediator, Mediator>()
                 .AddTransient<IUserService, UserService>();
+
+            services.AddHttpClient<IOpenLibraryService, OpenLibraryService>(client =>
+            {
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(
+                    new MediaTypeWithQualityHeaderValue("application/json"));
+            })
+            .ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new HttpClientHandler
+                {
+                    AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+                };
+            });
+
+            services.AddSingleton(new JsonSerializerSettings
+            {
+                ContractResolver = new DefaultContractResolver
+                {
+                    NamingStrategy = new SnakeCaseNamingStrategy()
+                }
+            });
 
             return services;
         }
