@@ -98,5 +98,39 @@
                 await ReleaseRateLimiter();
             }
         }
+
+        public async Task<Result<List<SubjectInfo>>> GetAllSubjectsAsync(
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _rateLimiter.WaitAsync(cancellationToken);
+
+                var response = await _httpClient.GetAsync(
+                    "/subjects.json",
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonConvert.DeserializeObject<Dictionary<string, SubjectInfo>>(content, _jsonSettings);
+
+                if (result == null)
+                    return Result<List<SubjectInfo>>.Failure(
+                        "Failed to deserialize Open Library response");
+
+                return Result<List<SubjectInfo>>.SuccessResult(result.Values.ToList());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching subjects");
+                return Result<List<SubjectInfo>>.Failure(
+                    $"Open Library API error: {ex.Message}");
+            }
+            finally
+            {
+                await ReleaseRateLimiter();
+            }
+        }
+
     }
 }
