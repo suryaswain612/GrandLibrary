@@ -132,5 +132,58 @@
             }
         }
 
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetBooksBySubjectAsync(
+            string subject,
+            string sortBy = "relevance",
+            string sortDirection = "desc",
+            int page = 1,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _rateLimiter.WaitAsync(cancellationToken);
+                var limit = 20;
+                var offset = (page - 1) * limit;
+
+                var queryParams = new List<string>
+                {
+                    $"limit={limit}",
+                    $"offset={offset}",
+                    $"sort={sortBy}",
+                    $"sort_order={sortDirection}"
+                };
+
+                var response = await _httpClient.GetAsync(
+                    $"/subjects/{Uri.EscapeDataString(subject.ToLower())}.json?{string.Join("&", queryParams)}",
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonConvert.DeserializeObject<SubjectResponse>(content, _jsonSettings);
+
+                if (result == null)
+                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
+                        "Failed to deserialize Open Library response");
+
+                var books = result.Works.Adapt<List<OpenLibraryBookDto>>();
+                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(
+                    PaginatedResult<OpenLibraryBookDto>.Create(
+                        books,
+                        result.WorkCount,
+                        page,
+                        limit));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching books by subject. Subject: {Subject}", subject);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
+                    $"Open Library API error: {ex.Message}");
+            }
+            finally
+            {
+                await ReleaseRateLimiter();
+            }
+        }
+
     }
 }
