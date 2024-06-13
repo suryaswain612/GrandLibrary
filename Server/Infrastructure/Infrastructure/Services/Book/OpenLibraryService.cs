@@ -185,5 +185,39 @@
             }
         }
 
+        public async Task<Result<BookDetailsDto>> GetBookByIdAsync(
+           string olid,
+           CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _rateLimiter.WaitAsync(cancellationToken);
+
+                var response = await _httpClient.GetAsync(
+                    $"/works/{olid}.json",
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonConvert.DeserializeObject<BookDetailsResponse>(content, _jsonSettings);
+
+                if (result == null)
+                    return Result<BookDetailsDto>.Failure(
+                        "Failed to deserialize Open Library response");
+
+                var bookDetails = result.Adapt<BookDetailsDto>();
+                return Result<BookDetailsDto>.SuccessResult(bookDetails);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching book details. OLID: {Olid}", olid);
+                return Result<BookDetailsDto>.Failure(
+                    $"Open Library API error: {ex.Message}");
+            }
+            finally
+            {
+                await ReleaseRateLimiter();
+            }
+        }
     }
 }
