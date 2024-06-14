@@ -219,5 +219,39 @@
                 await ReleaseRateLimiter();
             }
         }
+
+        public async Task<Result<List<string>>> GetBookSubjectsAsync(
+            string olid,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _rateLimiter.WaitAsync(cancellationToken);
+
+                var response = await _httpClient.GetAsync(
+                    $"/works/{olid}/subjects.json",
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonConvert.DeserializeObject<BookDetailsResponse>(content, _jsonSettings);
+
+                if (result == null)
+                    return Result<List<string>>.Failure(
+                        "Failed to deserialize Open Library response");
+
+                return Result<List<string>>.SuccessResult(result.Subjects);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching book subjects. OLID: {Olid}", olid);
+                return Result<List<string>>.Failure(
+                    $"Open Library API error: {ex.Message}");
+            }
+            finally
+            {
+                await ReleaseRateLimiter();
+            }
+        }
     }
 }
