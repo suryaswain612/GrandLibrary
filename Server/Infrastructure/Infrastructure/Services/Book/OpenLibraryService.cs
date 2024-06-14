@@ -253,5 +253,39 @@
                 await ReleaseRateLimiter();
             }
         }
+
+        public async Task<Result<AuthorDetailsResponse>> GetAuthorDetailsAsync(
+            string authorId,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _rateLimiter.WaitAsync(cancellationToken);
+
+                var response = await _httpClient.GetAsync(
+                    $"/authors/{authorId}.json",
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonConvert.DeserializeObject<AuthorDetailsResponse>(content, _jsonSettings);
+
+                if (result == null)
+                    return Result<AuthorDetailsResponse>.Failure(
+                        "Failed to deserialize Open Library response");
+
+                return Result<AuthorDetailsResponse>.SuccessResult(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching author details. AuthorId: {AuthorId}", authorId);
+                return Result<AuthorDetailsResponse>.Failure(
+                    $"Open Library API error: {ex.Message}");
+            }
+            finally
+            {
+                await ReleaseRateLimiter();
+            }
+        }
     }
 }
