@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   # Database
   postgres:
@@ -35,9 +37,11 @@ services:
   redis:
     image: redis:latest
     container_name: master
-    command: redis-server --appendonly yes --requirepass password
+    command: bash -c "redis-server --appendonly yes"
     ports:
       - '6379:6379'
+    volumes:
+      - redis-data:/data
     networks:
       - app-network
 
@@ -45,23 +49,25 @@ services:
   redis-slave:
     image: redis:latest
     container_name: slave
-    command: redis-server --slaveof master 6379 --masterauth password --requirepass password
     ports:
       - '6380:6379'
+    command: redis-server --replicaof master 6379
     depends_on:
       - redis
+    volumes:
+      - redis-config:/etc/redis.conf
     networks:
       - app-network
 
-  # RedisInsight
-  redis-insight:
-    image: redislabs/redisinsight:latest
-    container_name: redis-insight
+  # Redis Commander
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    environment:
+      - REDIS_HOSTS=slave
+      - REDIS_HOST=master
     ports:
-      - "5540:5540"
-    restart: unless-stopped
-    volumes:
-      - redis_insight_data:/db
+      - "8081:8081"
     depends_on:
       - redis
     networks:
@@ -70,7 +76,10 @@ services:
 volumes:
   postgres_data:
   pgadmin_data:
-  redis_insight_data:
+  redis-data:
+    driver: local
+  redis-config:
+    driver: local
 
 networks:
   app-network:

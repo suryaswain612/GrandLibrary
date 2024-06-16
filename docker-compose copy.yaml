@@ -1,0 +1,77 @@
+# services:
+#   # Database
+#   postgres:
+#     image: postgres
+#     container_name: postgres_container
+#     environment:
+#       POSTGRES_USER: ${POSTGRES_USER:-admin}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+#       PGDATA: /postgresql/data
+#     ports:
+#       - '5432:5432'
+#     restart: unless-stopped
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data/
+#     networks:
+#       - app-network
+
+#   # PG Admin
+#   pgadmin:
+#     image: dpage/pgadmin4
+#     container_name: pgadmin
+#     environment:
+#       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+#       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-password}
+#       PGADMIN_CONFIG_SERVER_MODE: 'False'
+#     restart: always
+#     ports:
+#       - '5050:80'
+#     volumes:
+#       - pgadmin_data:/root/.pgadmin
+#     networks:
+#       - app-network
+
+#   # Redis Master
+#   redis:
+#     image: redis:latest
+#     container_name: master
+#     command: redis-server --appendonly yes --requirepass password
+#     ports:
+#       - '6379:6379'
+#     networks:
+#       - app-network
+
+#   # Redis Slave
+#   redis-slave:
+#     image: redis:latest
+#     container_name: slave
+#     command: redis-server --slaveof master 6379 --masterauth password --requirepass password
+#     ports:
+#       - '6380:6379'
+#     depends_on:
+#       - redis
+#     networks:
+#       - app-network
+
+#   # RedisInsight
+#   redis-insight:
+#     image: redislabs/redisinsight:latest
+#     container_name: redis-insight
+#     ports:
+#       - "5540:5540"
+#     restart: unless-stopped
+#     volumes:
+#       - redis_insight_data:/db
+#     depends_on:
+#       - redis
+#     networks:
+#       - app-network
+
+# volumes:
+#   postgres_data:
+#   pgadmin_data:
+#   redis_insight_data:
+
+# networks:
+#   app-network:
+#     driver: bridge
