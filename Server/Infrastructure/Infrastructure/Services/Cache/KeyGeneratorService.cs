@@ -1,6 +1,8 @@
 ﻿namespace Infrastructure.Services.Cache
 {
-    public class KeyGeneratorService
+    using Application.Interfaces;
+
+    public class KeyGeneratorService : IKeyGeneratorService
     {
         private readonly string _instancePrefix;
 

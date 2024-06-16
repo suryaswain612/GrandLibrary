@@ -2,16 +2,18 @@
 {
     using Microsoft.Extensions.Logging;
 
+    using Application.Interfaces;
+
     using StackExchange.Redis;
 
-    public class RedisCacheService
+    public class RedisCacheService : IRedisCacheService
     {
         private readonly IDatabase _db;
         private readonly ILogger<RedisCacheService> _logger;
         private readonly ISubscriber _subscriber;
-        private readonly KeyGeneratorService _keyGenerator;
+        private readonly IKeyGeneratorService _keyGenerator;
 
-        public RedisCacheService(IConnectionMultiplexer redis, ILogger<RedisCacheService> logger, KeyGeneratorService keyGenerator)
+        public RedisCacheService(IConnectionMultiplexer redis, ILogger<RedisCacheService> logger, IKeyGeneratorService keyGenerator)
         {
             _db = redis.GetDatabase();
             _subscriber = redis.GetSubscriber();
