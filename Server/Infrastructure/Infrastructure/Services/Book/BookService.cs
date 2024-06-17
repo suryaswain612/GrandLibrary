@@ -1,0 +1,145 @@
+﻿namespace Infrastructure.Services.Book
+{
+    using Microsoft.Extensions.Logging;
+
+    using Application.Interfaces;
+
+    using Domain.Entities;
+
+    using Infrastructure.Services.Cache;
+
+    using Shared;
+    using Shared.Interfaces;
+
+    using Models.Book;
+
+    using Mapster;
+
+    public class BookService : IBookService
+    {
+        private readonly IRepository<Book> _bookRepository;
+        private readonly IRepository<Genre> _genreRepository;
+        private readonly IRepository<UserBookInteraction> _interactionRepository;
+        private readonly IOpenLibraryService _openLibraryService;
+        private readonly IRedisCacheService _cacheService;
+        private readonly ILogger<BookService> _logger;
+
+        public BookService(
+            IRepository<Book> bookRepository,
+            IRepository<Genre> genreRepository,
+            IRepository<UserBookInteraction> interactionRepository,
+            IOpenLibraryService openLibraryService,
+            IRedisCacheService cacheService,
+            ILogger<BookService> logger)
+        {
+            _bookRepository = bookRepository;
+            _genreRepository = genreRepository;
+            _interactionRepository = interactionRepository;
+            _openLibraryService = openLibraryService;
+            _cacheService = cacheService;
+            _logger = logger;
+        }
+
+        public async Task<Result<PaginatedResult<BookDto>>> SearchBooksAsync(
+            string query,
+            int page = 1,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var cacheKey = $"search:{query}:{page}";
+                var cachedResult = await _cacheService.GetHashAsync<PaginatedResult<BookDto>>("books", cacheKey);
+
+                if (cachedResult != null)
+                {
+                    return Result<PaginatedResult<BookDto>>.SuccessResult(cachedResult);
+                }
+
+                var openLibraryResult = await _openLibraryService.SearchAsync(
+                    query, page, cancellationToken);
+
+                if (!openLibraryResult.Success)
+                {
+                    return Result<PaginatedResult<BookDto>>.Failure(openLibraryResult.Errors);
+                }
+
+                var bookDtos = new List<BookDto>();
+
+                foreach (var olBook in openLibraryResult.Data.Data)
+                {
+                    var book = await EnsureBookExistsInDatabase(olBook, cancellationToken);
+
+                    if (book != null)
+                    {
+                        bookDtos.Add(book.Adapt<BookDto>());
+                    }
+                }
+
+                var paginatedResult = PaginatedResult<BookDto>.Create(
+                    bookDtos,
+                    openLibraryResult.Data.TotalCount,
+                    page,
+                    openLibraryResult.Data.PageSize);
+
+                await _cacheService.SetHashAsync("books", cacheKey, paginatedResult, TimeSpan.FromHours(1));
+
+                return Result<PaginatedResult<BookDto>>.SuccessResult(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching books with query: {Query}", query);
+                return Result<PaginatedResult<BookDto>>.Failure("Error searching books");
+            }
+        }
+
+        private async Task<Book> EnsureBookExistsInDatabase(OpenLibraryBookDto bookDto, CancellationToken cancellationToken)
+        {
+            var existingBook = await _bookRepository.FirstOrDefaultAsync<Book>(
+                b => b.OpenLibraryId == bookDto.Id,
+                cancellationToken);
+
+            if (existingBook == null)
+            {
+                var book = new Book(bookDto.Id, bookDto.Title);
+
+                book.UpdateFromOpenLibrary(
+                    bookDto.Author,
+                    bookDto.AuthorKeys?.FirstOrDefault(),
+                    bookDto.CoverUrl,
+                    bookDto.PublishYear,
+                    bookDto.ISBN?.FirstOrDefault(),
+                    bookDto.Languages?.FirstOrDefault(),
+                    bookDto.NumberOfPages,
+                    bookDto.Rating,
+                    bookDto.RatingsCount,
+                    bookDto.FirstSentence,
+                    bookDto.IsEbookAvailable,
+                    bookDto.DeweyDecimal?.FirstOrDefault(),
+                    bookDto.AmazonIds?.FirstOrDefault()
+                );
+
+                if (bookDto.Subjects?.Any() == true)
+                {
+                    foreach (var subjectName in bookDto.Subjects)
+                    {
+                        var genre = await _genreRepository.FirstOrDefaultAsync<Genre>(
+                            g => g.Name == subjectName,
+                            cancellationToken);
+
+                        if (genre != null)
+                        {
+                            book.AddGenre(genre);
+                        }
+                    }
+                }
+
+                await _bookRepository.AddAsync(book, cancellationToken);
+                await _bookRepository.SaveChangesAsync(cancellationToken);
+
+                return book;
+            }
+
+            return existingBook;
+        }
+    }
+}
