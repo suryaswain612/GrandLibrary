@@ -140,6 +140,38 @@
             return existingBook;
         }
 
+        public async Task<Result<BookDetailsDto>> GetBookDetailsAsync(
+    string bookId,
+    CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var cacheKey = $"bookDetails:{bookId}";
+                var cachedDetails = await _cacheService.GetHashAsync<BookDetailsDto>("books", cacheKey);
+
+                if (cachedDetails != null)
+                {
+                    return Result<BookDetailsDto>.SuccessResult(cachedDetails);
+                }
+
+                var openLibraryResult = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
+
+                if (!openLibraryResult.Success)
+                {
+                    return Result<BookDetailsDto>.Failure(openLibraryResult.Errors);
+                }
+
+                await _cacheService.SetHashAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(1));
+
+                return Result<BookDetailsDto>.SuccessResult(openLibraryResult.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting book details for ID: {BookId}", bookId);
+                return Result<BookDetailsDto>.Failure("Error getting book details");
+            }
+        }
+
         public async Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
             string userId,
             string bookId,
