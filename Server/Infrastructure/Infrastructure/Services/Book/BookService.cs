@@ -6,8 +6,6 @@
 
     using Domain.Entities;
 
-    using Infrastructure.Services.Cache;
-
     using Shared;
     using Shared.Interfaces;
 
