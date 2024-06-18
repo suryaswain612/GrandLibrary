@@ -201,6 +201,35 @@
             }
         }
 
+        public async Task<Result<UserBookInteractionDto>> ToggleWatchlistAsync(
+            string userId,
+            string bookId,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
+                    i => i.UserId == userId && i.BookId == bookId,
+                    cancellationToken);
+
+                if (interaction == null)
+                {
+                    interaction = new UserBookInteraction(userId, bookId);
+                    await _interactionRepository.AddAsync(interaction, cancellationToken);
+                }
+
+                interaction.UpdateInteraction(isWatchlisted: !interaction.IsWatchlisted);
+                await _interactionRepository.SaveChangesAsync(cancellationToken);
+
+                return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error toggling watchlist for user {UserId} and book {BookId}", userId, bookId);
+                return Result<UserBookInteractionDto>.Failure("Error updating watchlist status");
+            }
+        }
+
         public async Task<Result<PaginatedResult<BookDto>>> GetBooksByGenreAsync(
             string genre,
             int page = 1,
