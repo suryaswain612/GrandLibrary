@@ -141,8 +141,8 @@
         }
 
         public async Task<Result<BookDetailsDto>> GetBookDetailsAsync(
-    string bookId,
-    CancellationToken cancellationToken = default)
+            string bookId,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -198,6 +198,56 @@
             {
                 _logger.LogError(ex, "Error toggling like for user {UserId} and book {BookId}", userId, bookId);
                 return Result<UserBookInteractionDto>.Failure("Error updating like status");
+            }
+        }
+
+        public async Task<Result<PaginatedResult<BookDto>>> GetBooksByGenreAsync(
+            string genre,
+            int page = 1,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var cacheKey = $"genre:{genre}:{page}";
+                var cachedResult = await _cacheService.GetHashAsync<PaginatedResult<BookDto>>("books", cacheKey);
+
+                if (cachedResult != null)
+                {
+                    return Result<PaginatedResult<BookDto>>.SuccessResult(cachedResult);
+                }
+
+                var openLibraryResult = await _openLibraryService.GetBooksBySubjectAsync(
+                    genre, page: page, cancellationToken: cancellationToken);
+
+                if (!openLibraryResult.Success)
+                {
+                    return Result<PaginatedResult<BookDto>>.Failure(openLibraryResult.Errors);
+                }
+
+                var bookDtos = new List<BookDto>();
+                foreach (var olBook in openLibraryResult.Data.Data)
+                {
+                    var book = await EnsureBookExistsInDatabase(olBook, cancellationToken);
+                    if (book != null)
+                    {
+                        bookDtos.Add(book.Adapt<BookDto>());
+                    }
+                }
+
+                var paginatedResult = PaginatedResult<BookDto>.Create(
+                    bookDtos,
+                    openLibraryResult.Data.TotalCount,
+                    page,
+                    openLibraryResult.Data.PageSize);
+
+                await _cacheService.SetHashAsync("books", cacheKey, paginatedResult, TimeSpan.FromHours(1));
+
+                return Result<PaginatedResult<BookDto>>.SuccessResult(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting books by genre: {Genre}", genre);
+                return Result<PaginatedResult<BookDto>>.Failure("Error getting books by genre");
             }
         }
     }
