@@ -1,14 +1,42 @@
 ﻿namespace Application.Interfaces
 {
-    using Models.Book;
-
     using Shared;
+
+    using Models.Book;
 
     public interface IBookService
     {
         Task<Result<PaginatedResult<BookDto>>> SearchBooksAsync(
             string query,
             int page = 1,
+            CancellationToken cancellationToken = default);
+
+        Task<Result<BookDetailsDto>> GetBookDetailsAsync(
+            string bookId,
+            CancellationToken cancellationToken = default);
+
+        Task<Result<PaginatedResult<BookDto>>> GetBooksByGenreAsync(
+            string genre,
+            int page = 1,
+            CancellationToken cancellationToken = default);
+
+        Task<Result<List<GenreDto>>> GetGenresAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
+            string userId,
+            string bookId,
+            CancellationToken cancellationToken = default);
+
+        Task<Result<UserBookInteractionDto>> ToggleWatchlistAsync(
+            string userId,
+            string bookId,
+            CancellationToken cancellationToken = default);
+
+        Task<Result<UserBookInteractionDto>> RateBookAsync(
+            string userId,
+            string bookId,
+            int rating,
             CancellationToken cancellationToken = default);
     }
 }
