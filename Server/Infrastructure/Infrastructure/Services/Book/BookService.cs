@@ -279,5 +279,43 @@
                 return Result<PaginatedResult<BookDto>>.Failure("Error getting books by genre");
             }
         }
+
+        public async Task<Result<List<GenreDto>>> GetGenresAsync(
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var cacheKey = "all_genres";
+                var cachedGenres = await _cacheService.GetHashAsync<List<GenreDto>>("genres", cacheKey);
+
+                if (cachedGenres != null)
+                {
+                    return Result<List<GenreDto>>.SuccessResult(cachedGenres);
+                }
+
+                var genres = await _genreRepository.GetAllAsync<GenreDto>(cancellationToken);
+
+                if (!genres.Any())
+                {
+                    var subjectsResult = await _openLibraryService.GetAllSubjectsAsync(cancellationToken);
+                    if (subjectsResult.Success)
+                    {
+                        genres = subjectsResult.Data
+                            .Where(s => s.Count > 1000) // Filter significant genres
+                            .Select(s => new GenreDto { Name = s.Name })
+                            .ToList();
+                    }
+                }
+
+                await _cacheService.SetHashAsync("genres", cacheKey, genres, TimeSpan.FromDays(1));
+
+                return Result<List<GenreDto>>.SuccessResult(genres.ToList());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting genres");
+                return Result<List<GenreDto>>.Failure("Error getting genres");
+            }
+        }
     }
 }
