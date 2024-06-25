@@ -33,5 +33,13 @@
             return await Mediator.Send(new SearchBooksQuery(query, page)).ToActionResult();
         }
 
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(Result<BookDetailsDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Result<BookDetailsDto>>> GetById(string id)
+        {
+            return await Mediator.Send(new GetBookDetailsQuery(id)).ToActionResult();
+        }
+
     }
 }
