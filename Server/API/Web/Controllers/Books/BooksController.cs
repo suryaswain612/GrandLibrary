@@ -1,0 +1,37 @@
+﻿namespace Web.Controllers.Books
+{
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Authorization;
+
+    using Application.Interfaces;
+    using Application.Handlers.Books.Query;
+    using Application.Handlers.Books.Commands;
+
+    using Models.Book;
+
+    using Shared;
+
+    using Web.Extensions;
+
+    [Authorize]
+    public class BooksController : ApiController
+    {
+        private readonly IUser _user;
+
+        public BooksController(IUser user)
+        {
+            _user = user;
+        }
+
+        [HttpGet("search")]
+        [ProducesResponseType(typeof(Result<PaginatedResult<BookDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<PaginatedResult<BookDto>>>> Search(
+            [FromQuery] string query,
+            [FromQuery] int page = 1)
+        {
+            return await Mediator.Send(new SearchBooksQuery(query, page)).ToActionResult();
+        }
+
+    }
+}
