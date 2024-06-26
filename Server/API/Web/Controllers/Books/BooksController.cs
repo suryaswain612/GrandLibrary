@@ -41,5 +41,21 @@
             return await Mediator.Send(new GetBookDetailsQuery(id)).ToActionResult();
         }
 
+        [HttpGet("genres")]
+        [ProducesResponseType(typeof(Result<List<GenreDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<List<GenreDto>>>> GetGenres()
+        {
+            return await Mediator.Send(new GetGenresQuery()).ToActionResult();
+        }
+
+        [HttpGet("by-genre/{genre}")]
+        [ProducesResponseType(typeof(Result<PaginatedResult<BookDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<PaginatedResult<BookDto>>>> GetByGenre(
+            string genre,
+            [FromQuery] int page = 1)
+        {
+            return await Mediator.Send(new GetBooksByGenreQuery(genre, page)).ToActionResult();
+        }
+
     }
 }
