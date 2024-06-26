@@ -57,5 +57,21 @@
             return await Mediator.Send(new GetBooksByGenreQuery(genre, page)).ToActionResult();
         }
 
-    }
+        [HttpPost("{bookId}/like")]
+        [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Result<UserBookInteractionDto>>> ToggleLike(string bookId)
+        {
+            return await Mediator.Send(new ToggleLikeCommand(_user.Id, bookId)).ToActionResult();
+        }
+
+        [HttpPost("{bookId}/watchlist")]
+        [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Result<UserBookInteractionDto>>> ToggleWatchlist(string bookId)
+        {
+            return await Mediator.Send(new ToggleWatchlistCommand(_user.Id, bookId)).ToActionResult();
+        }
+
+        
 }
