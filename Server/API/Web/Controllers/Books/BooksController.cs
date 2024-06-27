@@ -73,5 +73,26 @@
             return await Mediator.Send(new ToggleWatchlistCommand(_user.Id, bookId)).ToActionResult();
         }
 
-        
+        [HttpPost("{bookId}/rate")]
+        [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<Result<UserBookInteractionDto>>> RateBook(
+            string bookId,
+            [FromBody] RateBookRequest request)
+        {
+            if (request.Rating < 1 || request.Rating > 5)
+            {
+                return BadRequest(Result<UserBookInteractionDto>.Failure(
+                    new List<string> { "Rating must be between 1 and 5." }));
+            }
+
+            return await Mediator.Send(
+                new RateBookCommand(_user.Id, bookId, request.Rating)).ToActionResult();
+        }
+    }
+
+    public class RateBookRequest
+    {
+        public int Rating { get; set; }
+    }
 }
