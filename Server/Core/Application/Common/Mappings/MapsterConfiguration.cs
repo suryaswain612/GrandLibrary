@@ -17,8 +17,9 @@
             var config = TypeAdapterConfig.GlobalSettings;
 
             config.Default
-                .NameMatchingStrategy(NameMatchingStrategy.Exact)
-                .PreserveReference(true);
+                .NameMatchingStrategy(NameMatchingStrategy.Flexible)
+                .PreserveReference(true)
+                .ShallowCopyForSameType(true);
 
             foreach (var assembly in assemblies)
             {

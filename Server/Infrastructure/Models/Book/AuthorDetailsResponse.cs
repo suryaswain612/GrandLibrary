@@ -1,31 +1,31 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class AuthorDetailsResponse
     {
-        [JsonProperty("key")]
+        [JsonPropertyName("key")]
         public string Key { get; set; }
 
-        [JsonProperty("name")]
+        [JsonPropertyName("name")]
         public string Name { get; set; }
 
-        [JsonProperty("birth_date")]
+        [JsonPropertyName("birth_date")]
         public string BirthDate { get; set; }
 
-        [JsonProperty("death_date")]
+        [JsonPropertyName("death_date")]
         public string DeathDate { get; set; }
 
-        [JsonProperty("bio")]
+        [JsonPropertyName("bio")]
         public object Biography { get; set; }
 
-        [JsonProperty("photos")]
+        [JsonPropertyName("photos")]
         public List<int> Photos { get; set; } = new();
 
-        [JsonProperty("remote_ids")]
+        [JsonPropertyName("remote_ids")]
         public RemoteIds RemoteIds { get; set; }
 
-        [JsonProperty("wikipedia")]
+        [JsonPropertyName("wikipedia")]
         public string Wikipedia { get; set; }
     }
 }

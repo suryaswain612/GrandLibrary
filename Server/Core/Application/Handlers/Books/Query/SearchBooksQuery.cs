@@ -10,9 +10,9 @@
 
     using Shared;
 
-    public record SearchBooksQuery(string Query, int Page = 1) : IRequest<Result<PaginatedResult<BookDto>>>;
+    public record SearchBooksQuery(string Query = null, string Sort = null, int Page = 1) : IRequest<Result<PaginatedResult<OpenLibraryBookDto>>>;
 
-    public class SearchBooksQueryHandler : IRequestHandler<SearchBooksQuery, Result<PaginatedResult<BookDto>>>
+    public class SearchBooksQueryHandler : IRequestHandler<SearchBooksQuery, Result<PaginatedResult<OpenLibraryBookDto>>>
     {
         private readonly IBookService _bookService;
         private readonly ILogger<SearchBooksQueryHandler> _logger;
@@ -25,7 +25,7 @@
             _logger = logger;
         }
 
-        public async Task<Result<PaginatedResult<BookDto>>> Handle(
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> Handle(
             SearchBooksQuery request,
             CancellationToken cancellationToken)
         {
@@ -33,6 +33,7 @@
             {
                 return await _bookService.SearchBooksAsync(
                     request.Query,
+                    request.Sort,
                     request.Page,
                     cancellationToken);
             }

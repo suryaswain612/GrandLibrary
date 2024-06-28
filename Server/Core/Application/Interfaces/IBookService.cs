@@ -6,8 +6,9 @@
 
     public interface IBookService
     {
-        Task<Result<PaginatedResult<BookDto>>> SearchBooksAsync(
-            string query,
+        Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchBooksAsync(
+            string query = null,
+            string sort = null,
             int page = 1,
             CancellationToken cancellationToken = default);
 

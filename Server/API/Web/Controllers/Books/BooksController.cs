@@ -14,7 +14,6 @@
 
     using Web.Extensions;
 
-    [Authorize]
     public class BooksController : ApiController
     {
         private readonly IUser _user;
@@ -25,12 +24,13 @@
         }
 
         [HttpGet("search")]
-        [ProducesResponseType(typeof(Result<PaginatedResult<BookDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Result<PaginatedResult<OpenLibraryBookDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<Result<PaginatedResult<BookDto>>>> Search(
-            [FromQuery] string query,
+            [FromQuery] string? query,
+            [FromQuery] string? sort,
             [FromQuery] int page = 1)
         {
-            return await Mediator.Send(new SearchBooksQuery(query, page)).ToActionResult();
+            return await Mediator.Send(new SearchBooksQuery(query, sort, page)).ToActionResult();
         }
 
         [HttpGet("{id}")]
@@ -57,6 +57,7 @@
             return await Mediator.Send(new GetBooksByGenreQuery(genre, page)).ToActionResult();
         }
 
+        [Authorize]
         [HttpPost("{bookId}/like")]
         [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -65,6 +66,7 @@
             return await Mediator.Send(new ToggleLikeCommand(_user.Id, bookId)).ToActionResult();
         }
 
+        [Authorize]
         [HttpPost("{bookId}/watchlist")]
         [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -73,6 +75,7 @@
             return await Mediator.Send(new ToggleWatchlistCommand(_user.Id, bookId)).ToActionResult();
         }
 
+        [Authorize]
         [HttpPost("{bookId}/rate")]
         [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

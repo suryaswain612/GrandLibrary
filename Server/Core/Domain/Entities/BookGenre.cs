@@ -2,7 +2,7 @@
 {
     public class BookGenre
     {
-        private BookGenre() { } // For EF Core
+        public BookGenre() { } // For EF Core
 
         public BookGenre(Book book, Genre genre)
         {

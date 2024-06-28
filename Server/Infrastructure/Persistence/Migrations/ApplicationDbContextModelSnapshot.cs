@@ -22,6 +22,152 @@ namespace Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.Book", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AmazonId")
+                        .HasColumnType("text")
+                        .HasColumnName("amazon_id");
+
+                    b.Property<string>("AuthorKey")
+                        .HasColumnType("text")
+                        .HasColumnName("author_key");
+
+                    b.Property<string>("AuthorName")
+                        .HasColumnType("text")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("CoverUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("cover_url");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_date");
+
+                    b.Property<string>("DeweyDecimal")
+                        .HasColumnType("text")
+                        .HasColumnName("dewey_decimal");
+
+                    b.Property<string>("FirstSentence")
+                        .HasColumnType("text")
+                        .HasColumnName("first_sentence");
+
+                    b.Property<string>("ISBN")
+                        .HasColumnType("text")
+                        .HasColumnName("isbn");
+
+                    b.Property<bool?>("IsEbookAvailable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_ebook_available");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<int?>("NumberOfPages")
+                        .HasColumnType("integer")
+                        .HasColumnName("number_of_pages");
+
+                    b.Property<string>("OpenLibraryId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("open_library_id");
+
+                    b.Property<int?>("PublishYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("publish_year");
+
+                    b.Property<decimal?>("Rating")
+                        .HasColumnType("numeric")
+                        .HasColumnName("rating");
+
+                    b.Property<int?>("RatingsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("ratings_count");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTimeOffset?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_books");
+
+                    b.HasIndex("OpenLibraryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_books_open_library_id");
+
+                    b.ToTable("books");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookGenre", b =>
+                {
+                    b.Property<string>("BookId")
+                        .HasColumnType("text")
+                        .HasColumnName("book_id");
+
+                    b.Property<string>("GenreId")
+                        .HasColumnType("text")
+                        .HasColumnName("genre_id");
+
+                    b.HasKey("BookId", "GenreId")
+                        .HasName("pk_book_genres");
+
+                    b.HasIndex("GenreId")
+                        .HasDatabaseName("ix_book_genres_genre_id");
+
+                    b.ToTable("book_genres");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Genre", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTimeOffset?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_genre");
+
+                    b.ToTable("genre");
+                });
+
             modelBuilder.Entity("Domain.Entities.User", b =>
                 {
                     b.Property<string>("Id")
@@ -147,6 +293,63 @@ namespace Persistence.Migrations
                         .HasDatabaseName("user_name_index");
 
                     b.ToTable("users", "Identity");
+                });
+
+            modelBuilder.Entity("Domain.Entities.UserBookInteraction", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BookId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("book_id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_date");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_liked");
+
+                    b.Property<bool>("IsWatchlisted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_watchlisted");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTimeOffset?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_date");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_book_interactions");
+
+                    b.HasIndex("BookId")
+                        .HasDatabaseName("ix_user_book_interactions_book_id");
+
+                    b.HasIndex("UserId", "BookId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_book_interactions_user_id_book_id");
+
+                    b.ToTable("user_book_interactions");
                 });
 
             modelBuilder.Entity("Domain.Entities.UserRole", b =>
@@ -338,6 +541,48 @@ namespace Persistence.Migrations
                     b.ToTable("user_tokens", "Identity");
                 });
 
+            modelBuilder.Entity("Domain.Entities.BookGenre", b =>
+                {
+                    b.HasOne("Domain.Entities.Book", "Book")
+                        .WithMany("BookGenres")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_book_genres_books_book_id");
+
+                    b.HasOne("Domain.Entities.Genre", "Genre")
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_book_genres_genre_genre_id");
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Genre");
+                });
+
+            modelBuilder.Entity("Domain.Entities.UserBookInteraction", b =>
+                {
+                    b.HasOne("Domain.Entities.Book", "Book")
+                        .WithMany("UserInteractions")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_book_interactions_books_book_id");
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_book_interactions_users_user_id");
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Domain.Entities.UserRole", null)
@@ -393,6 +638,13 @@ namespace Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Book", b =>
+                {
+                    b.Navigation("BookGenres");
+
+                    b.Navigation("UserInteractions");
                 });
 #pragma warning restore 612, 618
         }

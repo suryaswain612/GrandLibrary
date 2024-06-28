@@ -11,7 +11,7 @@
         public User User { get; private set; }
         public Book Book { get; private set; }
 
-        private UserBookInteraction() { } // For EF Core
+        public UserBookInteraction() { } // For EF Core
 
         public UserBookInteraction(string userId, string bookId)
         {

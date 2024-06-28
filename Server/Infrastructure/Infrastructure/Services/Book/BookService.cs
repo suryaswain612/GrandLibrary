@@ -38,55 +38,43 @@
             _logger = logger;
         }
 
-        public async Task<Result<PaginatedResult<BookDto>>> SearchBooksAsync(
-            string query,
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchBooksAsync(
+            string query = null,
+            string sort = null,
             int page = 1,
             CancellationToken cancellationToken = default)
         {
             try
             {
-                var cacheKey = $"search:{query}:{page}";
-                var cachedResult = await _cacheService.GetHashAsync<PaginatedResult<BookDto>>("books", cacheKey);
+                var cacheKey = $"search:{query}:{sort}:{page}";
+                var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
                 if (cachedResult != null)
                 {
-                    return Result<PaginatedResult<BookDto>>.SuccessResult(cachedResult);
+                    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
                 }
 
                 var openLibraryResult = await _openLibraryService.SearchAsync(
-                    query, page, cancellationToken);
+                    query, sort, page, cancellationToken);
 
                 if (!openLibraryResult.Success)
                 {
-                    return Result<PaginatedResult<BookDto>>.Failure(openLibraryResult.Errors);
+                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
                 }
-
-                var bookDtos = new List<BookDto>();
 
                 foreach (var olBook in openLibraryResult.Data.Data)
                 {
                     var book = await EnsureBookExistsInDatabase(olBook, cancellationToken);
-
-                    if (book != null)
-                    {
-                        bookDtos.Add(book.Adapt<BookDto>());
-                    }
                 }
 
-                var paginatedResult = PaginatedResult<BookDto>.Create(
-                    bookDtos,
-                    openLibraryResult.Data.TotalCount,
-                    page,
-                    openLibraryResult.Data.PageSize);
+                await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
 
-                await _cacheService.SetHashAsync("books", cacheKey, paginatedResult, TimeSpan.FromHours(1));
-
-                return Result<PaginatedResult<BookDto>>.SuccessResult(paginatedResult);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(openLibraryResult.Data);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching books with query: {Query}", query);
-                return Result<PaginatedResult<BookDto>>.Failure("Error searching books");
+                return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("Error searching books");
             }
         }
 
@@ -101,19 +89,9 @@
                 var book = new Book(bookDto.Id, bookDto.Title);
 
                 book.UpdateFromOpenLibrary(
+                    bookDto.Title,
                     bookDto.Author,
-                    bookDto.AuthorKeys?.FirstOrDefault(),
-                    bookDto.CoverUrl,
-                    bookDto.PublishYear,
-                    bookDto.ISBN?.FirstOrDefault(),
-                    bookDto.Languages?.FirstOrDefault(),
-                    bookDto.NumberOfPages,
-                    bookDto.Rating,
-                    bookDto.RatingsCount,
-                    bookDto.FirstSentence,
-                    bookDto.IsEbookAvailable,
-                    bookDto.DeweyDecimal?.FirstOrDefault(),
-                    bookDto.AmazonIds?.FirstOrDefault()
+                    bookDto.CoverUrl
                 );
 
                 if (bookDto.Subjects?.Any() == true)
@@ -147,7 +125,7 @@
             try
             {
                 var cacheKey = $"bookDetails:{bookId}";
-                var cachedDetails = await _cacheService.GetHashAsync<BookDetailsDto>("books", cacheKey);
+                var cachedDetails = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
 
                 if (cachedDetails != null)
                 {
@@ -161,7 +139,7 @@
                     return Result<BookDetailsDto>.Failure(openLibraryResult.Errors);
                 }
 
-                await _cacheService.SetHashAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(1));
+                await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(1));
 
                 return Result<BookDetailsDto>.SuccessResult(openLibraryResult.Data);
             }
@@ -238,7 +216,7 @@
             try
             {
                 var cacheKey = $"genre:{genre}:{page}";
-                var cachedResult = await _cacheService.GetHashAsync<PaginatedResult<BookDto>>("books", cacheKey);
+                var cachedResult = await _cacheService.GetAsync<PaginatedResult<BookDto>>("books", cacheKey);
 
                 if (cachedResult != null)
                 {
@@ -269,7 +247,7 @@
                     page,
                     openLibraryResult.Data.PageSize);
 
-                await _cacheService.SetHashAsync("books", cacheKey, paginatedResult, TimeSpan.FromHours(1));
+                await _cacheService.SetAsync("books", cacheKey, paginatedResult, TimeSpan.FromHours(1));
 
                 return Result<PaginatedResult<BookDto>>.SuccessResult(paginatedResult);
             }
@@ -286,7 +264,7 @@
             try
             {
                 var cacheKey = "all_genres";
-                var cachedGenres = await _cacheService.GetHashAsync<List<GenreDto>>("genres", cacheKey);
+                var cachedGenres = await _cacheService.GetAsync<List<GenreDto>>("genres", cacheKey);
 
                 if (cachedGenres != null)
                 {
@@ -300,14 +278,11 @@
                     var subjectsResult = await _openLibraryService.GetAllSubjectsAsync(cancellationToken);
                     if (subjectsResult.Success)
                     {
-                        genres = subjectsResult.Data
-                            .Where(s => s.Count > 1000) // Filter significant genres
-                            .Select(s => new GenreDto { Name = s.Name })
-                            .ToList();
+                        genres = subjectsResult.Data.Adapt<List<GenreDto>>();
                     }
                 }
 
-                await _cacheService.SetHashAsync("genres", cacheKey, genres, TimeSpan.FromDays(1));
+                await _cacheService.SetAsync("genres", cacheKey, genres, TimeSpan.FromDays(1));
 
                 return Result<List<GenreDto>>.SuccessResult(genres.ToList());
             }

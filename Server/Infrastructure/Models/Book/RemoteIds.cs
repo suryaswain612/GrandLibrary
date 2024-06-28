@@ -1,15 +1,16 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
+
     public class RemoteIds
     {
-        [JsonProperty("wikidata")]
+        [JsonPropertyName("wikidata")]
         public string Wikidata { get; set; }
 
-        [JsonProperty("viaf")]
+        [JsonPropertyName("viaf")]
         public string Viaf { get; set; }
 
-        [JsonProperty("isni")]
+        [JsonPropertyName("isni")]
         public string Isni { get; set; }
     }
 }

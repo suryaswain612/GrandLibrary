@@ -1,16 +1,16 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class OpenLibrarySearchResponse
     {
-        [JsonProperty("numFound")]
+        [JsonPropertyName("numFound")]
         public int NumFound { get; set; }
 
-        [JsonProperty("start")]
+        [JsonPropertyName("start")]
         public int Start { get; set; }
 
-        [JsonProperty("docs")]
+        [JsonPropertyName("docs")]
         public List<OpenLibraryDoc> Docs { get; set; } = new();
     }
 }

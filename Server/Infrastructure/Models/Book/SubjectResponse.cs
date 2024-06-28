@@ -1,22 +1,22 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class SubjectResponse
     {
-        [JsonProperty("key")]
+        [JsonPropertyName("key")]
         public string Key { get; set; }
 
-        [JsonProperty("name")]
+        [JsonPropertyName("name")]
         public string Name { get; set; }
 
-        [JsonProperty("work_count")]
+        [JsonPropertyName("work_count")]
         public int WorkCount { get; set; }
 
-        [JsonProperty("works")]
+        [JsonPropertyName("works")]
         public List<OpenLibraryDoc> Works { get; set; } = new();
 
-        [JsonProperty("subjects")]
+        [JsonPropertyName("subjects")]
         public List<SubjectInfo> Subjects { get; set; } = new();
     }
 }

@@ -1,40 +1,40 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class BookDetailsResponse
     {
-        [JsonProperty("key")]
+        [JsonPropertyName("key")]
         public string Key { get; set; }
 
-        [JsonProperty("title")]
+        [JsonPropertyName("title")]
         public string Title { get; set; }
 
-        [JsonProperty("description")]
+        [JsonPropertyName("description")]
         public object Description { get; set; }
 
-        [JsonProperty("covers")]
+        [JsonPropertyName("covers")]
         public List<int> Covers { get; set; } = new();
 
-        [JsonProperty("subjects")]
+        [JsonPropertyName("subjects")]
         public List<string> Subjects { get; set; } = new();
 
-        [JsonProperty("subject_places")]
+        [JsonPropertyName("subject_places")]
         public List<string> SubjectPlaces { get; set; } = new();
 
-        [JsonProperty("subject_times")]
+        [JsonPropertyName("subject_times")]
         public List<string> SubjectTimes { get; set; } = new();
 
-        [JsonProperty("authors")]
+        [JsonPropertyName("authors")]
         public List<AuthorReference> Authors { get; set; } = new();
 
-        [JsonProperty("first_publish_date")]
+        [JsonPropertyName("first_publish_date")]
         public string FirstPublishDate { get; set; }
 
-        [JsonProperty("excerpts")]
+        [JsonPropertyName("excerpts")]
         public List<ExcerptInfo> Excerpts { get; set; } = new();
 
-        [JsonProperty("first_sentence")]
+        [JsonPropertyName("first_sentence")]
         public object FirstSentence { get; set; }
     }
 }

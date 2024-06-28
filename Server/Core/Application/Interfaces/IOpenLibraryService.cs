@@ -7,9 +7,10 @@
     public interface IOpenLibraryService
     {
         Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchAsync(
-            string query,
-            int page = 1,
-            CancellationToken cancellationToken = default);
+                    string? query = null,
+                    string? sortBy = null,
+                    int page = 1,
+                    CancellationToken cancellationToken = default);
 
         Task<Result<List<SubjectInfo>>> GetAllSubjectsAsync(
             CancellationToken cancellationToken = default);

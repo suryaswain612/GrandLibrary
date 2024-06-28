@@ -1,12 +1,12 @@
 ﻿namespace Models.Book
 {
-    using Mapster;
+    using System.Text.Json;
 
-    using Newtonsoft.Json;
+    using Mapster;
 
     using Domain.Entities;
 
-    public class BookDetailsDto : BaseDto<BookDetailsDto, Book>, IMapFrom<Book>
+    public class BookDetailsDto : BaseDto<BookDetailsDto, BookDetailsResponse>, IMapFrom<Book>
     {
         public string Id { get; set; }
         public string Title { get; set; }
@@ -46,12 +46,39 @@
         private static string GetDescription(object description)
         {
             if (description == null) return null;
-            if (description is string str) return str;
+
+            if (description is string str)
+            {
+                return IsJson(str) ? ExtractValueFromJson(str) : str;
+            }
+
             try
             {
-                var json = JsonConvert.SerializeObject(description);
-                var descObj = JsonConvert.DeserializeAnonymousType(json, new { value = "" });
-                return descObj?.value;
+                var json = JsonSerializer.Serialize(description);
+                if (!IsJson(json) && json is string) return json;
+
+                return IsJson(json) ? ExtractValueFromJson(json) : json;
+
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool IsJson(string input)
+        {
+            input = input.Trim();
+            return (input.StartsWith("{") && input.EndsWith("}")) ||
+                   (input.StartsWith("[") && input.EndsWith("]"));
+        }
+
+        private static string ExtractValueFromJson(string json)
+        {
+            try
+            {
+                var descObj = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+                return descObj?.GetValueOrDefault("value");
             }
             catch
             {

@@ -2,7 +2,9 @@
 {
     using System.Net;
     using System.Text;
+    using System.Text.Json;
     using System.Net.Http.Headers;
+    using System.Text.Json.Serialization;
 
     using Microsoft.AspNetCore.Identity;
     using Microsoft.IdentityModel.Tokens;
@@ -20,18 +22,19 @@
 
     using Infrastructure.Services.Book;
     using Infrastructure.Services.Token;
+    using Infrastructure.Services.Cache;
     using Infrastructure.Services.Identity;
 
     using Application.Interfaces;
 
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Serialization;
+    using StackExchange.Redis;
 
     public static class Startup
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services
+                .AddCacheService(configuration)
                 .AddServices()
                 .AddConfigurations(configuration)
                 .AddIdentity(configuration)
@@ -60,13 +63,8 @@
                 };
             });
 
-            services.AddSingleton(new JsonSerializerSettings
-            {
-                ContractResolver = new DefaultContractResolver
-                {
-                    NamingStrategy = new SnakeCaseNamingStrategy()
-                }
-            });
+            services
+                .AddTransient<IBookService, BookService>();
 
             return services;
         }
@@ -128,5 +126,38 @@
 
             return services;
         }
+
+        public static IServiceCollection AddCacheService(this IServiceCollection services, IConfiguration configuration)
+        {
+            var instancePrefix = "GrandLibrary_";
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = configuration.GetConnectionString("Redis");
+                options.InstanceName = instancePrefix;
+            });
+
+            services.AddSingleton<IConnectionMultiplexer>(sp =>
+            {
+                var connectionString = configuration.GetConnectionString("Redis");
+                return ConnectionMultiplexer.Connect(connectionString);
+            });
+
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+            };
+
+            services.AddSingleton(jsonOptions);
+
+            services
+                .AddSingleton<IKeyGeneratorService>(sp => new KeyGeneratorService(instancePrefix))
+                .AddTransient<IRedisCacheService, RedisCacheService>();
+
+            return services;
+        }
+
     }
 }

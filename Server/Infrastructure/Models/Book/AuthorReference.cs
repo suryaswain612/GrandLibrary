@@ -1,13 +1,13 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class AuthorReference
     {
-        [JsonProperty("author")]
+        [JsonPropertyName("author")]
         public AuthorInfo Author { get; set; }
 
-        [JsonProperty("type")]
-        public AuthorType Type { get; set; }
+        //[JsonPropertyName("type")]
+        //public AuthorType Type { get; set; }
     }
 }

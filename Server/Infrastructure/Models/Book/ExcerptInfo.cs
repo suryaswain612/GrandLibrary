@@ -1,16 +1,16 @@
 ﻿namespace Models.Book
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     public class ExcerptInfo
     {
-        [JsonProperty("excerpt")]
+        [JsonPropertyName("excerpt")]
         public string Text { get; set; }
 
-        [JsonProperty("comment")]
+        [JsonPropertyName("comment")]
         public string Comment { get; set; }
 
-        [JsonProperty("author")]
+        [JsonPropertyName("author")]
         public AuthorInfo Author { get; set; }
     }
 }
