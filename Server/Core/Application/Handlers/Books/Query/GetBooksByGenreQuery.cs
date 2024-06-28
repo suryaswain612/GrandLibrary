@@ -10,10 +10,10 @@
 
     using Shared;
 
-    public record GetBooksByGenreQuery(string Genre, int Page = 1) : IRequest<Result<PaginatedResult<BookDto>>>;
+    public record GetBooksByGenreQuery(string Genre, int Page = 1) : IRequest<Result<PaginatedResult<OpenLibraryBookDto>>>;
 
     public class GetBooksByGenreQueryHandler
-        : IRequestHandler<GetBooksByGenreQuery, Result<PaginatedResult<BookDto>>>
+        : IRequestHandler<GetBooksByGenreQuery, Result<PaginatedResult<OpenLibraryBookDto>>>
     {
         private readonly IBookService _bookService;
         private readonly ILogger<GetBooksByGenreQueryHandler> _logger;
@@ -26,7 +26,7 @@
             _logger = logger;
         }
 
-        public async Task<Result<PaginatedResult<BookDto>>> Handle(
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> Handle(
             GetBooksByGenreQuery request,
             CancellationToken cancellationToken)
         {

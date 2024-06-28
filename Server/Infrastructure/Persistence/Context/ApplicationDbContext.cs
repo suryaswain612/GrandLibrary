@@ -26,7 +26,6 @@
         }
 
         public DbSet<Book> Books { get; set; }
-        public DbSet<BookGenre> BookGenres { get; set; }
         public DbSet<UserBookInteraction> UserBookInteractions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -40,21 +39,6 @@
                 builder.Property(x => x.Title).IsRequired();
 
                 builder.HasIndex(x => x.OpenLibraryId).IsUnique();
-            });
-
-            modelBuilder.Entity<BookGenre>(builder =>
-            {
-                builder.HasKey(x => new { x.BookId, x.GenreId });
-
-                builder.HasOne(x => x.Book)
-                    .WithMany(x => x.BookGenres)
-                    .HasForeignKey(x => x.BookId)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                builder.HasOne(x => x.Genre)
-                    .WithMany()
-                    .HasForeignKey(x => x.GenreId)
-                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<UserBookInteraction>(builder =>

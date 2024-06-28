@@ -16,12 +16,12 @@
             string bookId,
             CancellationToken cancellationToken = default);
 
-        Task<Result<PaginatedResult<BookDto>>> GetBooksByGenreAsync(
+        Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetBooksByGenreAsync(
             string genre,
             int page = 1,
             CancellationToken cancellationToken = default);
 
-        Task<Result<List<GenreDto>>> GetGenresAsync(
+        Task<Result<List<SubjectInfo>>> GetGenresAsync(
             CancellationToken cancellationToken = default);
 
         Task<Result<UserBookInteractionDto>> ToggleLikeAsync(

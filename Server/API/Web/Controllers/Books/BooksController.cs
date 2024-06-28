@@ -25,7 +25,7 @@
 
         [HttpGet("search")]
         [ProducesResponseType(typeof(Result<PaginatedResult<OpenLibraryBookDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<Result<PaginatedResult<BookDto>>>> Search(
+        public async Task<ActionResult<Result<PaginatedResult<OpenLibraryBookDto>>>> Search(
             [FromQuery] string? query,
             [FromQuery] string? sort,
             [FromQuery] int page = 1)
@@ -42,15 +42,15 @@
         }
 
         [HttpGet("genres")]
-        [ProducesResponseType(typeof(Result<List<GenreDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<Result<List<GenreDto>>>> GetGenres()
+        [ProducesResponseType(typeof(Result<List<SubjectInfo>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<List<SubjectInfo>>>> GetGenres()
         {
             return await Mediator.Send(new GetGenresQuery()).ToActionResult();
         }
 
         [HttpGet("by-genre/{genre}")]
-        [ProducesResponseType(typeof(Result<PaginatedResult<BookDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<Result<PaginatedResult<BookDto>>>> GetByGenre(
+        [ProducesResponseType(typeof(Result<PaginatedResult<OpenLibraryBookDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<PaginatedResult<OpenLibraryBookDto>>>> GetByGenre(
             string genre,
             [FromQuery] int page = 1)
         {

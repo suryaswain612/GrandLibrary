@@ -10,9 +10,9 @@
 
     using Shared;
 
-    public record GetGenresQuery : IRequest<Result<List<GenreDto>>>;
+    public record GetGenresQuery : IRequest<Result<List<SubjectInfo>>>;
 
-    public class GetGenresQueryHandler : IRequestHandler<GetGenresQuery, Result<List<GenreDto>>>
+    public class GetGenresQueryHandler : IRequestHandler<GetGenresQuery, Result<List<SubjectInfo>>>
     {
         private readonly IBookService _bookService;
         private readonly ILogger<GetGenresQueryHandler> _logger;
@@ -25,7 +25,7 @@
             _logger = logger;
         }
 
-        public async Task<Result<List<GenreDto>>> Handle(
+        public async Task<Result<List<SubjectInfo>>> Handle(
             GetGenresQuery request,
             CancellationToken cancellationToken)
         {

@@ -41,63 +41,6 @@
             _rateLimiter.Release();
         }
 
-        //public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchAsync(
-        //     string query,
-        //     int page = 1,
-        //     CancellationToken cancellationToken = default)
-        //{
-        //    try
-        //    {
-        //        await _rateLimiter.WaitAsync(cancellationToken);
-
-        //        var limit = 20;
-        //        var offset = (page - 1) * limit;
-
-        //        var queryParams = new List<string>
-        //        {
-        //            $"q={Uri.EscapeDataString(query)}",
-        //            $"limit={limit}",
-        //            $"offset={offset}",
-        //            "fields=key,title,author_name,author_key,first_publish_year,cover_i," +
-        //            "cover_edition_key,language,number_of_pages_median,ratings_average," +
-        //            //"cover_edition_key,isbn,language,number_of_pages_median,ratings_average," +
-        //            "ratings_count,first_sentence,ebook_access,subject,time,ddc,id_amazon"
-        //        };
-
-        //        var response = await _httpClient.GetAsync(
-        //            $"/search.json?{string.Join("&", queryParams)}",
-        //            cancellationToken);
-
-        //        response.EnsureSuccessStatusCode();
-
-        //        var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        //        var result = JsonSerializer.Deserialize<OpenLibrarySearchResponse>(content, _jsonSettings);
-
-        //        if (result == null)
-        //            return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
-        //                "Failed to deserialize Open Library response");
-
-        //        var books = result.Docs.Adapt<List<OpenLibraryBookDto>>();
-
-        //        return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(
-        //            PaginatedResult<OpenLibraryBookDto>.Create(
-        //                books,
-        //                result.NumFound,
-        //                page,
-        //                limit));
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error searching books. Query: {Query}", query);
-        //        return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
-        //            $"Open Library API error: {ex.Message}");
-        //    }
-        //    finally
-        //    {
-        //        await ReleaseRateLimiter();
-        //    }
-        //}
-
         public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchAsync(
             string? query = null,
             string? sortBy = null,
@@ -171,92 +114,6 @@
             }
         }
 
-        //public async Task<Result<List<SubjectInfo>>> GetAllSubjectsAsync(
-        //    CancellationToken cancellationToken = default)
-        //{
-        //    try
-        //    {
-        //        await _rateLimiter.WaitAsync(cancellationToken);
-
-        //        var response = await _httpClient.GetAsync(
-        //            "/subjects.json",
-        //            cancellationToken);
-
-        //        response.EnsureSuccessStatusCode();
-        //        var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        //        var result = JsonSerializer.Deserialize<Dictionary<string, SubjectInfo>>(content, _jsonSettings);
-
-        //        if (result == null)
-        //            return Result<List<SubjectInfo>>.Failure(
-        //                "Failed to deserialize Open Library response");
-
-        //        return Result<List<SubjectInfo>>.SuccessResult(result.Values.ToList());
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error fetching subjects");
-        //        return Result<List<SubjectInfo>>.Failure(
-        //            $"Open Library API error: {ex.Message}");
-        //    }
-        //    finally
-        //    {
-        //        await ReleaseRateLimiter();
-        //    }
-        //}
-
-        //public async Task<Result<List<SubjectInfo>>> GetAllSubjectsAsync(
-        //    CancellationToken cancellationToken = default)
-        //{
-        //    try
-        //    {
-        //        await _rateLimiter.WaitAsync(cancellationToken);
-
-        //        var predefinedSubjects = new List<string>
-        //        {
-        //            "fiction", "non-fiction", "history", "fantasy", "science_fiction",
-        //            "biography", "mystery", "romance", "horror", "philosophy",
-        //            "self-help", "psychology", "poetry", "business", "education",
-        //            "technology", "art", "science", "religion", "comics", "sports"
-        //        };
-
-        //        var subjectsList = new List<SubjectInfo>();
-
-        //        foreach (var subject in predefinedSubjects)
-        //        {
-        //            var url = $"/subjects/{subject}.json";
-        //            var response = await _httpClient.GetAsync(url, cancellationToken);
-
-        //            if (!response.IsSuccessStatusCode)
-        //            {
-        //                _logger.LogWarning($"Skipping subject {subject}. Status: {response.StatusCode}");
-        //                continue;
-        //            }
-
-        //            var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        //            var result = JsonSerializer.Deserialize<SubjectResponse>(content, _jsonSettings);
-
-        //            if (result != null)
-        //            {
-        //                subjectsList.Add(new SubjectInfo
-        //                {
-        //                    Name = result.Name,
-        //                });
-        //            }
-        //        }
-
-        //        return Result<List<SubjectInfo>>.SuccessResult(subjectsList);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error fetching subjects dynamically");
-        //        return Result<List<SubjectInfo>>.Failure($"Open Library API error: {ex.Message}");
-        //    }
-        //    finally
-        //    {
-        //        await ReleaseRateLimiter();
-        //    }
-        //}
-
         public async Task<Result<List<SubjectInfo>>> GetAllSubjectsAsync(
              CancellationToken cancellationToken = default)
         {
@@ -301,58 +158,70 @@
             }
         }
 
-        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetBooksBySubjectAsync(
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchBooksByGenreAsync(
             string subject,
-            string sortBy = "relevance",
-            string sortDirection = "desc",
+            string? sortBy = null,
             int page = 1,
             CancellationToken cancellationToken = default)
         {
             try
             {
                 await _rateLimiter.WaitAsync(cancellationToken);
+
                 var limit = 20;
                 var offset = (page - 1) * limit;
 
                 var queryParams = new List<string>
                 {
+                    $"q={Uri.EscapeDataString(subject)}",
                     $"limit={limit}",
                     $"offset={offset}",
-                    $"sort={sortBy}",
-                    $"sort_order={sortDirection}"
+                    "fields=key,title,author_name,first_publish_year,cover_i," +
+                    "number_of_pages_median,ratings_average,ratings_count," +
+                    "language,first_sentence,ebook_access,subject,time,id_amazon"
                 };
 
                 var response = await _httpClient.GetAsync(
-                    $"/subjects/{Uri.EscapeDataString(subject.ToLower())}.json?{string.Join("&", queryParams)}",
+                    $"/search.json?{string.Join("&", queryParams)}",
                     cancellationToken);
 
                 response.EnsureSuccessStatusCode();
+
                 var content = await response.Content.ReadAsStringAsync(cancellationToken);
-                var result = JsonSerializer.Deserialize<SubjectResponse>(content, _jsonSettings);
+                var result = JsonSerializer.Deserialize<OpenLibrarySearchResponse>(content, _jsonSettings);
 
-                if (result == null)
-                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
-                        "Failed to deserialize Open Library response");
+                if (result == null || result.Docs == null)
+                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("No books found for this genre");
 
-                var books = result.Works.Adapt<List<OpenLibraryBookDto>>();
+                var books = result.Docs.Adapt<List<OpenLibraryBookDto>>();
+
+                if (!string.IsNullOrWhiteSpace(sortBy))
+                {
+                    books = sortBy.ToLower() switch
+                    {
+                        "ratings" => books.OrderByDescending(b => b.RatingsAverage ?? 0).ToList(),
+                        "popularity" => books.OrderByDescending(b => b.RatingsCount ?? 0).ToList(),
+                        "trending" => books.OrderByDescending(b =>
+                            ((b.RatingsCount ?? 0) * 0.5) +
+                            ((b.RatingsAverage ?? 0) * 10)).ToList(),
+                        _ => books
+                    };
+                }
+
                 return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(
                     PaginatedResult<OpenLibraryBookDto>.Create(
                         books,
-                        result.WorkCount,
+                        books.Count,
                         page,
                         limit));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching books by subject. Subject: {Subject}", subject);
-                return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(
-                    $"Open Library API error: {ex.Message}");
-            }
-            finally
-            {
-                await ReleaseRateLimiter();
+                _logger.LogError(ex, "Error fetching books for genre: {Genre}", subject);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("Error fetching books");
             }
         }
+
 
         public async Task<Result<BookDetailsDto>> GetBookByIdAsync(
            string olid,
@@ -381,40 +250,6 @@
             {
                 _logger.LogError(ex, "Error fetching book details. OLID: {Olid}", olid);
                 return Result<BookDetailsDto>.Failure(
-                    $"Open Library API error: {ex.Message}");
-            }
-            finally
-            {
-                await ReleaseRateLimiter();
-            }
-        }
-
-        public async Task<Result<List<string>>> GetBookSubjectsAsync(
-            string olid,
-            CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                await _rateLimiter.WaitAsync(cancellationToken);
-
-                var response = await _httpClient.GetAsync(
-                    $"/works/{olid}/subjects.json",
-                    cancellationToken);
-
-                response.EnsureSuccessStatusCode();
-                var content = await response.Content.ReadAsStringAsync(cancellationToken);
-                var result = JsonSerializer.Deserialize<BookDetailsResponse>(content, _jsonSettings);
-
-                if (result == null)
-                    return Result<List<string>>.Failure(
-                        "Failed to deserialize Open Library response");
-
-                return Result<List<string>>.SuccessResult(result.Subjects);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching book subjects. OLID: {Olid}", olid);
-                return Result<List<string>>.Failure(
                     $"Open Library API error: {ex.Message}");
             }
             finally
