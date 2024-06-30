@@ -39,5 +39,9 @@
             string bookId,
             int rating,
             CancellationToken cancellationToken = default);
+
+        Task<Result<AuthorDetailsResponse>> GetAuthorDetailsAsync(
+            string authorKey,
+            CancellationToken cancellationToken = default);
     }
 }

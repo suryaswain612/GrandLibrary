@@ -6,8 +6,5 @@
     {
         [JsonPropertyName("author")]
         public AuthorInfo Author { get; set; }
-
-        //[JsonPropertyName("type")]
-        //public AuthorType Type { get; set; }
     }
 }
