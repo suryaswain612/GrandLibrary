@@ -289,5 +289,40 @@
                 return Result<UserBookInteractionDto>.Failure("Error rating book");
             }
         }
+
+        public async Task<Result<AuthorDetailsResponse>> GetAuthorDetailsAsync(
+            string authorKey,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(authorKey))
+                    return Result<AuthorDetailsResponse>.Failure("Author key is required");
+
+                var cacheKey = $"authorDetails:{authorKey}";
+                var cachedAuthor = await _cacheService.GetAsync<AuthorDetailsResponse>("authors", cacheKey);
+
+                if (cachedAuthor != null)
+                {
+                    return Result<AuthorDetailsResponse>.SuccessResult(cachedAuthor);
+                }
+
+                var openLibraryResult = await _openLibraryService.GetAuthorDetailsAsync(authorKey, cancellationToken);
+
+                if (!openLibraryResult.Success)
+                {
+                    return Result<AuthorDetailsResponse>.Failure(openLibraryResult.Errors);
+                }
+
+                await _cacheService.SetAsync("authors", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(7));
+
+                return Result<AuthorDetailsResponse>.SuccessResult(openLibraryResult.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching author details for key: {AuthorKey}", authorKey);
+                return Result<AuthorDetailsResponse>.Failure("Error fetching author details");
+            }
+        }
     }
 }
