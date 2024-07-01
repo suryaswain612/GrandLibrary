@@ -15,14 +15,14 @@
     public class ToggleWatchlistCommandHandler
         : IRequestHandler<ToggleWatchlistCommand, Result<UserBookInteractionDto>>
     {
-        private readonly IBookService _bookService;
+        private readonly IUserInteractionService _userInteractionService;
         private readonly ILogger<ToggleWatchlistCommandHandler> _logger;
 
         public ToggleWatchlistCommandHandler(
-            IBookService bookService,
+            IUserInteractionService userInteractionService,
             ILogger<ToggleWatchlistCommandHandler> logger)
         {
-            _bookService = bookService;
+            _userInteractionService = userInteractionService;
             _logger = logger;
         }
 
@@ -32,7 +32,7 @@
         {
             try
             {
-                return await _bookService.ToggleWatchlistAsync(
+                return await _userInteractionService.ToggleWatchlistAsync(
                     request.UserId,
                     request.BookId,
                     cancellationToken);

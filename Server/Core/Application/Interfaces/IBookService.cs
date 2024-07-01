@@ -29,11 +29,6 @@
             string bookId,
             CancellationToken cancellationToken = default);
 
-        Task<Result<UserBookInteractionDto>> ToggleWatchlistAsync(
-            string userId,
-            string bookId,
-            CancellationToken cancellationToken = default);
-
         Task<Result<UserBookInteractionDto>> RateBookAsync(
             string userId,
             string bookId,

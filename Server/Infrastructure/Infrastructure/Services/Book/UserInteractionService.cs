@@ -5,6 +5,7 @@
 
     using Application.Interfaces;
 
+    using Domain;
     using Domain.Entities;
     using Domain.Interfaces;
 
@@ -12,6 +13,8 @@
 
     using Shared;
     using Shared.Interfaces;
+
+    using Mapster;
 
     public class UserInteractionService : IUserInteractionService
     {
@@ -36,11 +39,50 @@
         }
 
         public async Task<Result<UserBookInteractionDto>> ToggleWatchlistAsync(
-              string userId,
-              string bookId,
-              CancellationToken cancellationToken = default)
+                    string userId,
+                    string bookId,
+                    CancellationToken cancellationToken = default)
         {
-            return null;
+            try
+            {
+                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
+                    i => i.UserId == userId && i.BookId == bookId,
+                    cancellationToken);
+
+                if (interaction == null)
+                {
+                    var book = await EnsureBookExistsAsync(bookId, cancellationToken);
+                    if (book == null)
+                    {
+                        return Result<UserBookInteractionDto>.Failure("Book not found");
+                    }
+
+                    interaction = new UserBookInteraction(userId, book.Id);
+                    await _interactionRepository.AddAsync(interaction, cancellationToken);
+                }
+
+                interaction.UpdateInteraction(isWatchlisted: !interaction.IsWatchlisted);
+
+                if (!interaction.IsWatchlisted && !interaction.IsLiked && !interaction.Rating.HasValue)
+                {
+                    await _interactionRepository.DeleteAsync(interaction, cancellationToken);
+                    await CleanupBookIfUnusedAsync(bookId, cancellationToken);
+                }
+                else
+                {
+                    await _interactionRepository.SaveChangesAsync(cancellationToken);
+                }
+
+                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, bookId));
+                await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
+
+                return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error toggling watchlist for user {UserId} and book {BookId}", userId, bookId);
+                return Result<UserBookInteractionDto>.Failure("Error updating watchlist status");
+            }
         }
 
         private async Task<Book?> EnsureBookExistsAsync(string openLibraryId, CancellationToken cancellationToken)
