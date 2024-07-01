@@ -10,7 +10,7 @@
         public string Title { get; set; }
         public string Author { get; set; }
         public string CoverUrl { get; set; }
-        public int? PublishYear { get; set; }
+        public string? PublishYear { get; set; }
         public List<string> Languages { get; set; }
         public int? NumberOfPages { get; set; }
         public int? RatingsCount { get; set; }
@@ -30,7 +30,7 @@
                 .Map(dest => dest.Title, src => src.Title)
                 .Map(dest => dest.Author, src => src.AuthorNames != null && src.AuthorNames.Any() ? src.AuthorNames[0] : null)
                 .Map(dest => dest.CoverUrl, src => GetCoverUrl(src))
-                .Map(dest => dest.PublishYear, src => src.FirstPublishYear)
+                .Map(dest => dest.PublishYear, src => src.FirstPublishYear.ToString())
                 .Map(dest => dest.Languages, src => src.Language)
                 .Map(dest => dest.NumberOfPages, src => src.NumberOfPages)
                 .Map(dest => dest.RatingsAverage, src => src.RatingAverage)

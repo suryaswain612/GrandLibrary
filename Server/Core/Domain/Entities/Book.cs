@@ -22,7 +22,7 @@
         public int? PageCount { get; private set; }
         public int? RatingsAverage { get; private set; }
         public int? RatingsCount { get; private set; }
-        public int? PublishYear { get; private set; }
+        public string? PublishYear { get; private set; }
         public string? MainGenre { get; private set; }
 
         public ICollection<UserBookInteraction> UserInteractions { get; private set; } = new List<UserBookInteraction>();
@@ -35,7 +35,7 @@
             int? pageCount,
             int? ratingsAverage,
             int? ratingsCount,
-            int? publishYear,
+            string? publishYear,
             string? mainGenre)
         {
             Title = title;

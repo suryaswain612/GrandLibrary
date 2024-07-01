@@ -20,9 +20,17 @@
         public string FirstSentence { get; set; }
         public List<BookExcerpt> Excerpts { get; set; } = new();
 
+        public int? NumberOfPages { get; set; }
+        public int? RatingsCount { get; set; }
+        public int? RatingsAverage { get; set; }
+        public List<string> Languages { get; set; } = new();
+        public bool IsEbookAvailable { get; set; }
+        public UserBookInteractionDto? UserInteraction { get; set; }
+
         public override void Mapping(TypeAdapterConfig config)
         {
             base.Mapping(config);
+
             config.NewConfig<BookDetailsResponse, BookDetailsDto>()
                 .Map(dest => dest.Id, src => src.Key.Replace("/works/", ""))
                 .Map(dest => dest.Title, src => src.Title)
