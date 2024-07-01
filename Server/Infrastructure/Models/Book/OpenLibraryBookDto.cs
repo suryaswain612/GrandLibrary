@@ -20,7 +20,7 @@
         public List<string> Subjects { get; set; }
         public List<string> TimePeriod { get; set; }
         public List<string> AmazonIds { get; set; }
-
+        public UserBookInteractionDto? UserInteraction { get; set; }
         public override void Mapping(TypeAdapterConfig config)
         {
             base.Mapping(config);

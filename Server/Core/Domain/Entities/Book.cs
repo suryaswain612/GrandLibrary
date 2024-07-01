@@ -10,26 +10,44 @@
             Title = title;
         }
 
-        public Book() { }
-
         [Required]
         public string OpenLibraryId { get; private set; }
 
         [Required]
         public string Title { get; private set; }
+
         public string? AuthorName { get; private set; }
         public string? CoverUrl { get; private set; }
+        public string? FirstSentence { get; private set; }
+        public int? PageCount { get; private set; }
+        public int? RatingsAverage { get; private set; }
+        public int? RatingsCount { get; private set; }
+        public int? PublishYear { get; private set; }
+        public string? MainGenre { get; private set; }
+
         public ICollection<UserBookInteraction> UserInteractions { get; private set; } = new List<UserBookInteraction>();
 
         public void UpdateFromOpenLibrary(
             string title,
             string? authorName,
-            string? coverUrl)
+            string? coverUrl,
+            string? firstSentence,
+            int? pageCount,
+            int? ratingsAverage,
+            int? ratingsCount,
+            int? publishYear,
+            string? mainGenre)
         {
             Title = title;
             AuthorName = authorName;
             CoverUrl = coverUrl;
-            CreatedDate = DateTimeOffset.UtcNow;
+            FirstSentence = firstSentence;
+            PageCount = pageCount;
+            RatingsAverage = ratingsAverage;
+            RatingsCount = ratingsCount;
+            PublishYear = publishYear;
+            MainGenre = mainGenre;
+
             UpdatedDate = DateTimeOffset.UtcNow;
         }
     }
