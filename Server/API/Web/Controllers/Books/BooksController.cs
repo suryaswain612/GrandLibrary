@@ -57,6 +57,14 @@
             return await Mediator.Send(new GetBooksByGenreQuery(genre, page)).ToActionResult();
         }
 
+        [HttpGet("author/{authorKey}")]
+        [ProducesResponseType(typeof(Result<AuthorDetailsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Result<AuthorDetailsResponse>>> GetAuthorDetails(string authorKey)
+        {
+            return await Mediator.Send(new GetAuthorDetailsQuery(authorKey)).ToActionResult();
+        }
+
         [Authorize]
         [HttpPost("{bookId}/like")]
         [ProducesResponseType(typeof(Result<UserBookInteractionDto>), StatusCodes.Status200OK)]
