@@ -15,14 +15,14 @@
     public class RateBookCommandHandler
         : IRequestHandler<RateBookCommand, Result<UserBookInteractionDto>>
     {
-        private readonly IBookService _bookService;
+        private readonly IUserInteractionService _userInteractionService;
         private readonly ILogger<RateBookCommandHandler> _logger;
 
         public RateBookCommandHandler(
-            IBookService bookService,
+            IUserInteractionService userInteractionService,
             ILogger<RateBookCommandHandler> logger)
         {
-            _bookService = bookService;
+            _userInteractionService = userInteractionService;
             _logger = logger;
         }
 
@@ -32,7 +32,7 @@
         {
             try
             {
-                return await _bookService.RateBookAsync(
+                return await _userInteractionService.RateBookAsync(
                     request.UserId,
                     request.BookId,
                     request.Rating,

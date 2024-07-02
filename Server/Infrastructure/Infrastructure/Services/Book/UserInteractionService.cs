@@ -131,6 +131,49 @@
                 return Result<UserBookInteractionDto>.Failure("Error updating like status");
             }
         }
+        public async Task<Result<UserBookInteractionDto>> RateBookAsync(
+            string userId,
+            string bookId,
+            int rating,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (rating < 1 || rating > 5)
+                {
+                    return Result<UserBookInteractionDto>.Failure("Rating must be between 1 and 5");
+                }
+
+                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
+                    i => i.UserId == userId && i.BookId == bookId,
+                    cancellationToken);
+
+                if (interaction == null)
+                {
+                    var book = await EnsureBookExistsAsync(bookId, cancellationToken);
+                    if (book == null)
+                    {
+                        return Result<UserBookInteractionDto>.Failure("Book not found");
+                    }
+
+                    interaction = new UserBookInteraction(userId, book.Id);
+                    await _interactionRepository.AddAsync(interaction, cancellationToken);
+                }
+
+                interaction.UpdateInteraction(rating: rating);
+                await _interactionRepository.SaveChangesAsync(cancellationToken);
+
+                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, bookId));
+                await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
+
+                return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error rating book for user {UserId} and book {BookId}", userId, bookId);
+                return Result<UserBookInteractionDto>.Failure("Error rating book");
+            }
+        }
 
         private async Task<Book?> EnsureBookExistsAsync(string openLibraryId, CancellationToken cancellationToken)
         {

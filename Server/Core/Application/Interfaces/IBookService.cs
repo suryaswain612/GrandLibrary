@@ -24,12 +24,6 @@
         Task<Result<List<SubjectInfo>>> GetGenresAsync(
             CancellationToken cancellationToken = default);
 
-        Task<Result<UserBookInteractionDto>> RateBookAsync(
-            string userId,
-            string bookId,
-            int rating,
-            CancellationToken cancellationToken = default);
-
         Task<Result<AuthorDetailsResponse>> GetAuthorDetailsAsync(
             string authorKey,
             CancellationToken cancellationToken = default);
