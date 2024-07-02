@@ -10,5 +10,10 @@
             string userId,
             string bookId,
             CancellationToken cancellationToken = default);
+
+        Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
+            string userId,
+            string bookId,
+            CancellationToken cancellationToken = default);
     }
 }

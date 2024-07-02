@@ -24,11 +24,6 @@
         Task<Result<List<SubjectInfo>>> GetGenresAsync(
             CancellationToken cancellationToken = default);
 
-        Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
-            string userId,
-            string bookId,
-            CancellationToken cancellationToken = default);
-
         Task<Result<UserBookInteractionDto>> RateBookAsync(
             string userId,
             string bookId,

@@ -15,14 +15,14 @@
     public class ToggleLikeCommandHandler
         : IRequestHandler<ToggleLikeCommand, Result<UserBookInteractionDto>>
     {
-        private readonly IBookService _bookService;
+        private readonly IUserInteractionService _userInteractionService;
         private readonly ILogger<ToggleLikeCommandHandler> _logger;
 
         public ToggleLikeCommandHandler(
-            IBookService bookService,
+            IUserInteractionService userInteractionService,
             ILogger<ToggleLikeCommandHandler> logger)
         {
-            _bookService = bookService;
+            _userInteractionService = userInteractionService;
             _logger = logger;
         }
 
@@ -32,7 +32,7 @@
         {
             try
             {
-                return await _bookService.ToggleLikeAsync(
+                return await _userInteractionService.ToggleLikeAsync(
                     request.UserId,
                     request.BookId,
                     cancellationToken);
