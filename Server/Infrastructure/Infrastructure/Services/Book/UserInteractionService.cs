@@ -175,6 +175,54 @@
             }
         }
 
+        public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetUserWatchlistAsync(
+            string userId,
+            int page = 1,
+            int pageSize = 20,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var query = _interactionRepository.AsNoTracking()
+                    .Where(i => i.UserId == userId && i.IsWatchlisted)
+                    .Include(i => i.Book);
+
+                var totalCount = await query.CountAsync(cancellationToken);
+                var interactions = await query
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync(cancellationToken);
+
+                var books = new List<OpenLibraryBookDto>();
+
+                foreach (var interaction in interactions)
+                {
+                    var bookResult = await _openLibraryService.GetBookByIdAsync(
+                        interaction.Book.OpenLibraryId,
+                        cancellationToken);
+
+                    if (bookResult.Success)
+                    {
+                        var bookDto = bookResult.Data.Adapt<OpenLibraryBookDto>();
+                        bookDto.UserInteraction = interaction.Adapt<UserBookInteractionDto>();
+                        books.Add(bookDto);
+                    }
+                }
+
+                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(
+                    PaginatedResult<OpenLibraryBookDto>.Create(
+                        books,
+                        totalCount,
+                        page,
+                        pageSize));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting watchlist for user {UserId}", userId);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("Error retrieving watchlist");
+            }
+        }
+
         private async Task<Book?> EnsureBookExistsAsync(string openLibraryId, CancellationToken cancellationToken)
         {
             var book = await _bookRepository.FirstOrDefaultAsync<Book>(
