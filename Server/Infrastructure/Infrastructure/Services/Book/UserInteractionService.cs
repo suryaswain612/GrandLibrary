@@ -296,6 +296,40 @@
             }
         }
 
+        public async Task<Result<List<OpenLibraryBookDto>>> EnrichWithUserInteractions(
+            List<OpenLibraryBookDto> books,
+            string userId,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var bookIds = books.Select(b => b.Id).ToList();
+                var interactions = await _interactionRepository.AsNoTracking()
+                    .Where(i => i.UserId == userId && bookIds.Contains(i.Book.OpenLibraryId))
+                    .Include(i => i.Book)
+                    .ToListAsync(cancellationToken);
+
+                var interactionDict = interactions.ToDictionary(
+                    i => i.Book.OpenLibraryId,
+                    i => i.Adapt<UserBookInteractionDto>());
+
+                foreach (var book in books)
+                {
+                    if (interactionDict.TryGetValue(book.Id, out var interaction))
+                    {
+                        book.UserInteraction = interaction;
+                    }
+                }
+
+                return Result<List<OpenLibraryBookDto>>.SuccessResult(books);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error enriching books with user {UserId} interactions", userId);
+                return Result<List<OpenLibraryBookDto>>.Failure("Error enriching books with user interactions");
+            }
+        }
+
         private async Task<Book?> EnsureBookExistsAsync(string openLibraryId, CancellationToken cancellationToken)
         {
             var book = await _bookRepository.FirstOrDefaultAsync<Book>(
