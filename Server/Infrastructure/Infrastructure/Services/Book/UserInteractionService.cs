@@ -271,6 +271,31 @@
             }
         }
 
+        public async Task<Result<OpenLibraryBookDto>> EnrichWithUserInteraction(
+           OpenLibraryBookDto book,
+           string userId,
+           CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteractionDto>(
+                    i => i.UserId == userId && i.Book.OpenLibraryId == book.Id,
+                    cancellationToken);
+
+                if (interaction != null)
+                {
+                    book.UserInteraction = interaction;
+                }
+
+                return Result<OpenLibraryBookDto>.SuccessResult(book);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error enriching book {BookId} with user {UserId} interaction", book.Id, userId);
+                return Result<OpenLibraryBookDto>.Failure("Error enriching book with user interaction");
+            }
+        }
+
         private async Task<Book?> EnsureBookExistsAsync(string openLibraryId, CancellationToken cancellationToken)
         {
             var book = await _bookRepository.FirstOrDefaultAsync<Book>(
