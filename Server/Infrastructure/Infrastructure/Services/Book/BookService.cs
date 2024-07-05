@@ -11,24 +11,26 @@
 
     using Models.Book;
 
+    using Mapster;
+
     public class BookService : IBookService
     {
         private readonly IRepository<Book> _bookRepository;
-        private readonly IRepository<UserBookInteraction> _interactionRepository;
         private readonly IOpenLibraryService _openLibraryService;
+        private readonly IUserInteractionService _userInteractionService;
         private readonly IRedisCacheService _cacheService;
         private readonly ILogger<BookService> _logger;
 
         public BookService(
             IRepository<Book> bookRepository,
-            IRepository<UserBookInteraction> interactionRepository,
             IOpenLibraryService openLibraryService,
+            IUserInteractionService userInteractionService,
             IRedisCacheService cacheService,
             ILogger<BookService> logger)
         {
             _bookRepository = bookRepository;
-            _interactionRepository = interactionRepository;
             _openLibraryService = openLibraryService;
+            _userInteractionService = userInteractionService;
             _cacheService = cacheService;
             _logger = logger;
         }
@@ -37,6 +39,7 @@
             string query = null,
             string sort = null,
             int page = 1,
+            string? userId = null,
             CancellationToken cancellationToken = default)
         {
             try
@@ -46,6 +49,18 @@
 
                 if (cachedResult != null)
                 {
+                    if (!string.IsNullOrEmpty(userId))
+                    {
+                        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                            cachedResult.Data,
+                            userId,
+                            cancellationToken);
+
+                        if (enrichedBooks.Success)
+                        {
+                            cachedResult.Data = enrichedBooks.Data;
+                        }
+                    }
                     return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
                 }
 
@@ -57,9 +72,17 @@
                     return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
                 }
 
-                foreach (var olBook in openLibraryResult.Data.Data)
+                if (!string.IsNullOrEmpty(userId))
                 {
-                    var book = await EnsureBookExistsInDatabase(olBook, cancellationToken);
+                    var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                        openLibraryResult.Data.Data,
+                        userId,
+                        cancellationToken);
+
+                    if (enrichedBooks.Success)
+                    {
+                        openLibraryResult.Data.Data = enrichedBooks.Data;
+                    }
                 }
 
                 await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
@@ -100,6 +123,7 @@
 
         public async Task<Result<BookDetailsDto>> GetBookDetailsAsync(
             string bookId,
+            string? userId = null,
             CancellationToken cancellationToken = default)
         {
             try
@@ -109,19 +133,61 @@
 
                 if (cachedDetails != null)
                 {
+                    if (!string.IsNullOrEmpty(userId))
+                    {
+                        var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
+                            cachedDetails.Adapt<OpenLibraryBookDto>(),
+                            userId,
+                            cancellationToken);
+
+                        if (enrichedBook.Success)
+                        {
+                            cachedDetails.UserInteraction = enrichedBook.Data.UserInteraction;
+                        }
+                    }
                     return Result<BookDetailsDto>.SuccessResult(cachedDetails);
                 }
 
-                var openLibraryResult = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
-
-                if (!openLibraryResult.Success)
+                var bookDetails = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
+                if (!bookDetails.Success)
                 {
-                    return Result<BookDetailsDto>.Failure(openLibraryResult.Errors);
+                    return Result<BookDetailsDto>.Failure(bookDetails.Errors);
                 }
 
-                await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(1));
+                var searchResult = await _openLibraryService.SearchAsync(
+                    $"key:/works/{bookId}",
+                    null,
+                    1,
+                    cancellationToken);
 
-                return Result<BookDetailsDto>.SuccessResult(openLibraryResult.Data);
+                var detailedBook = bookDetails.Data;
+
+                if (searchResult.Success && searchResult.Data.Data.Any())
+                {
+                    var searchData = searchResult.Data.Data.First();
+                    detailedBook.NumberOfPages = searchData.NumberOfPages;
+                    detailedBook.RatingsCount = searchData.RatingsCount;
+                    detailedBook.RatingsAverage = searchData.RatingsAverage;
+                    detailedBook.Languages = searchData.Languages;
+                    detailedBook.IsEbookAvailable = searchData.IsEbookAvailable;
+                }
+
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
+                        detailedBook.Adapt<OpenLibraryBookDto>(),
+                        userId,
+                        cancellationToken);
+
+                    if (enrichedBook.Success)
+                    {
+                        detailedBook.UserInteraction = enrichedBook.Data.UserInteraction;
+                    }
+                }
+
+                await _cacheService.SetAsync("books", cacheKey, detailedBook, TimeSpan.FromDays(1));
+
+                return Result<BookDetailsDto>.SuccessResult(detailedBook);
             }
             catch (Exception ex)
             {
