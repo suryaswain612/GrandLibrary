@@ -10,15 +10,18 @@
             string query = null,
             string sort = null,
             int page = 1,
+            string? userId = null,
             CancellationToken cancellationToken = default);
 
         Task<Result<BookDetailsDto>> GetBookDetailsAsync(
             string bookId,
+            string? userId = null,
             CancellationToken cancellationToken = default);
 
         Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetBooksByGenreAsync(
             string genre,
             int page = 1,
+            string? userId = null,
             CancellationToken cancellationToken = default);
 
         Task<Result<List<SubjectInfo>>> GetGenresAsync(

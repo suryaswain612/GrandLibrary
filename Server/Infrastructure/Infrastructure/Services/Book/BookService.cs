@@ -4,31 +4,24 @@
 
     using Application.Interfaces;
 
-    using Domain.Entities;
-
     using Shared;
-    using Shared.Interfaces;
 
     using Models.Book;
-
     using Mapster;
 
     public class BookService : IBookService
     {
-        private readonly IRepository<Book> _bookRepository;
         private readonly IOpenLibraryService _openLibraryService;
         private readonly IUserInteractionService _userInteractionService;
         private readonly IRedisCacheService _cacheService;
         private readonly ILogger<BookService> _logger;
 
         public BookService(
-            IRepository<Book> bookRepository,
             IOpenLibraryService openLibraryService,
             IUserInteractionService userInteractionService,
             IRedisCacheService cacheService,
             ILogger<BookService> logger)
         {
-            _bookRepository = bookRepository;
             _openLibraryService = openLibraryService;
             _userInteractionService = userInteractionService;
             _cacheService = cacheService;
@@ -96,35 +89,10 @@
             }
         }
 
-        private async Task<Book> EnsureBookExistsInDatabase(OpenLibraryBookDto bookDto, CancellationToken cancellationToken)
-        {
-            var existingBook = await _bookRepository.FirstOrDefaultAsync<Book>(
-                b => b.OpenLibraryId == bookDto.Id,
-                cancellationToken);
-
-            if (existingBook == null)
-            {
-                var book = new Book(bookDto.Id, bookDto.Title);
-
-                book.UpdateFromOpenLibrary(
-                    bookDto.Title,
-                    bookDto.Author,
-                    bookDto.CoverUrl
-                );
-
-                await _bookRepository.AddAsync(book, cancellationToken);
-                await _bookRepository.SaveChangesAsync(cancellationToken);
-
-                return book;
-            }
-
-            return existingBook;
-        }
-
         public async Task<Result<BookDetailsDto>> GetBookDetailsAsync(
-            string bookId,
-            string? userId = null,
-            CancellationToken cancellationToken = default)
+           string bookId,
+           string? userId = null,
+           CancellationToken cancellationToken = default)
         {
             try
             {
@@ -199,6 +167,7 @@
         public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetBooksByGenreAsync(
             string genre,
             int page = 1,
+            string? userId = null,
             CancellationToken cancellationToken = default)
         {
             try
@@ -208,6 +177,18 @@
 
                 if (cachedResult != null)
                 {
+                    if (!string.IsNullOrEmpty(userId))
+                    {
+                        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                            cachedResult.Data,
+                            userId,
+                            cancellationToken);
+
+                        if (enrichedBooks.Success)
+                        {
+                            cachedResult.Data = enrichedBooks.Data;
+                        }
+                    }
                     return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
                 }
 
@@ -219,9 +200,17 @@
                     return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
                 }
 
-                foreach (var olBook in openLibraryResult.Data.Data)
+                if (!string.IsNullOrEmpty(userId))
                 {
-                    var book = await EnsureBookExistsInDatabase(olBook, cancellationToken);
+                    var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                        openLibraryResult.Data.Data,
+                        userId,
+                        cancellationToken);
+
+                    if (enrichedBooks.Success)
+                    {
+                        openLibraryResult.Data.Data = enrichedBooks.Data;
+                    }
                 }
 
                 await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
@@ -249,6 +238,11 @@
                 }
 
                 var subjectsResult = await _openLibraryService.GetAllSubjectsAsync(cancellationToken);
+
+                if (!subjectsResult.Success)
+                {
+                    return Result<List<SubjectInfo>>.Failure(subjectsResult.Errors);
+                }
 
                 await _cacheService.SetAsync("genres", cacheKey, subjectsResult.Data, TimeSpan.FromDays(1));
 
@@ -278,14 +272,20 @@
                     return Result<AuthorDetailsResponse>.SuccessResult(cachedAuthor);
                 }
 
-                var openLibraryResult = await _openLibraryService.GetAuthorDetailsAsync(authorKey, cancellationToken);
+                var openLibraryResult = await _openLibraryService.GetAuthorDetailsAsync(
+                    authorKey,
+                    cancellationToken);
 
                 if (!openLibraryResult.Success)
                 {
                     return Result<AuthorDetailsResponse>.Failure(openLibraryResult.Errors);
                 }
 
-                await _cacheService.SetAsync("authors", cacheKey, openLibraryResult.Data, TimeSpan.FromDays(7));
+                await _cacheService.SetAsync(
+                    "authors",
+                    cacheKey,
+                    openLibraryResult.Data,
+                    TimeSpan.FromDays(7));
 
                 return Result<AuthorDetailsResponse>.SuccessResult(openLibraryResult.Data);
             }
