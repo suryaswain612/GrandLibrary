@@ -15,14 +15,17 @@
     public class GetBookDetailsQueryHandler : IRequestHandler<GetBookDetailsQuery, Result<BookDetailsDto>>
     {
         private readonly IBookService _bookService;
+        private readonly IUser _user;
         private readonly ILogger<GetBookDetailsQueryHandler> _logger;
 
         public GetBookDetailsQueryHandler(
             IBookService bookService,
-            ILogger<GetBookDetailsQueryHandler> logger)
+            ILogger<GetBookDetailsQueryHandler> logger,
+            IUser user)
         {
             _bookService = bookService;
             _logger = logger;
+            _user = user;
         }
 
         public async Task<Result<BookDetailsDto>> Handle(
@@ -33,6 +36,7 @@
             {
                 return await _bookService.GetBookDetailsAsync(
                     request.BookId,
+                    _user?.Id,
                     cancellationToken);
             }
             catch (Exception ex)

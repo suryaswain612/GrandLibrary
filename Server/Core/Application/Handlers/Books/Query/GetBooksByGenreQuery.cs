@@ -16,14 +16,17 @@
         : IRequestHandler<GetBooksByGenreQuery, Result<PaginatedResult<OpenLibraryBookDto>>>
     {
         private readonly IBookService _bookService;
+        private readonly IUser _user;
         private readonly ILogger<GetBooksByGenreQueryHandler> _logger;
 
         public GetBooksByGenreQueryHandler(
             IBookService bookService,
-            ILogger<GetBooksByGenreQueryHandler> logger)
+            ILogger<GetBooksByGenreQueryHandler> logger,
+            IUser user)
         {
             _bookService = bookService;
             _logger = logger;
+            _user = user;
         }
 
         public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> Handle(
@@ -35,6 +38,7 @@
                 return await _bookService.GetBooksByGenreAsync(
                     request.Genre,
                     request.Page,
+                    _user?.Id,
                     cancellationToken);
             }
             catch (Exception ex)
