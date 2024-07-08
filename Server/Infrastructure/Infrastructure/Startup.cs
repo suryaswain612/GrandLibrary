@@ -64,6 +64,7 @@
             });
 
             services
+                .AddTransient<IUserInteractionService, UserInteractionService>()
                 .AddTransient<IBookService, BookService>();
 
             return services;

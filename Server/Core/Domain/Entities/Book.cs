@@ -4,6 +4,8 @@
 
     public class Book : BaseAuditableEntity
     {
+        public Book() {}
+
         public Book(string openLibraryId, string title)
         {
             OpenLibraryId = openLibraryId;

@@ -6,7 +6,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace Persistence.Migrations
 {
-    public partial class InitilaMigration : Migration
+    public partial class InitialMigration : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -21,18 +21,13 @@ namespace Persistence.Migrations
                     open_library_id = table.Column<string>(type: "text", nullable: false),
                     title = table.Column<string>(type: "text", nullable: false),
                     author_name = table.Column<string>(type: "text", nullable: true),
-                    author_key = table.Column<string>(type: "text", nullable: true),
                     cover_url = table.Column<string>(type: "text", nullable: true),
-                    publish_year = table.Column<int>(type: "integer", nullable: true),
-                    isbn = table.Column<string>(type: "text", nullable: true),
-                    language = table.Column<string>(type: "text", nullable: true),
-                    number_of_pages = table.Column<int>(type: "integer", nullable: true),
-                    rating = table.Column<decimal>(type: "numeric", nullable: true),
-                    ratings_count = table.Column<int>(type: "integer", nullable: true),
                     first_sentence = table.Column<string>(type: "text", nullable: true),
-                    is_ebook_available = table.Column<bool>(type: "boolean", nullable: true),
-                    dewey_decimal = table.Column<string>(type: "text", nullable: true),
-                    amazon_id = table.Column<string>(type: "text", nullable: true),
+                    page_count = table.Column<int>(type: "integer", nullable: true),
+                    ratings_average = table.Column<int>(type: "integer", nullable: true),
+                    ratings_count = table.Column<int>(type: "integer", nullable: true),
+                    publish_year = table.Column<string>(type: "text", nullable: true),
+                    main_genre = table.Column<string>(type: "text", nullable: true),
                     created_by = table.Column<string>(type: "text", nullable: true),
                     created_date = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     updated_by = table.Column<string>(type: "text", nullable: true),
@@ -41,22 +36,6 @@ namespace Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_books", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "genre",
-                columns: table => new
-                {
-                    id = table.Column<string>(type: "text", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    created_by = table.Column<string>(type: "text", nullable: true),
-                    created_date = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    updated_by = table.Column<string>(type: "text", nullable: true),
-                    updated_date = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_genre", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -114,30 +93,6 @@ namespace Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_users", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "book_genres",
-                columns: table => new
-                {
-                    book_id = table.Column<string>(type: "text", nullable: false),
-                    genre_id = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_book_genres", x => new { x.book_id, x.genre_id });
-                    table.ForeignKey(
-                        name: "fk_book_genres_books_book_id",
-                        column: x => x.book_id,
-                        principalTable: "books",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_book_genres_genre_genre_id",
-                        column: x => x.genre_id,
-                        principalTable: "genre",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -291,11 +246,6 @@ namespace Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "ix_book_genres_genre_id",
-                table: "book_genres",
-                column: "genre_id");
-
-            migrationBuilder.CreateIndex(
                 name: "ix_books_open_library_id",
                 table: "books",
                 column: "open_library_id",
@@ -360,9 +310,6 @@ namespace Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "book_genres");
-
-            migrationBuilder.DropTable(
                 name: "role_claims",
                 schema: "Identity");
 
@@ -384,9 +331,6 @@ namespace Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "user_tokens",
                 schema: "Identity");
-
-            migrationBuilder.DropTable(
-                name: "genre");
 
             migrationBuilder.DropTable(
                 name: "books");

@@ -32,7 +32,7 @@
         public string FirstPublishDate { get; set; }
 
         [JsonPropertyName("excerpts")]
-        public List<ExcerptInfo> Excerpts { get; set; } = new();
+        public List<ExcerptInfo>? Excerpts { get; set; } = new();
 
         [JsonPropertyName("first_sentence")]
         public object FirstSentence { get; set; }

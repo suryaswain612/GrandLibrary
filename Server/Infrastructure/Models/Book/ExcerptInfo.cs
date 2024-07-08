@@ -5,12 +5,12 @@
     public class ExcerptInfo
     {
         [JsonPropertyName("excerpt")]
-        public string Text { get; set; }
+        public string? Text { get; set; }
 
         [JsonPropertyName("comment")]
-        public string Comment { get; set; }
+        public string? Comment { get; set; }
 
         [JsonPropertyName("author")]
-        public AuthorInfo Author { get; set; }
+        public AuthorInfo? Author { get; set; }
     }
 }

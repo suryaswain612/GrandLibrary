@@ -12,8 +12,8 @@ using Persistence.Context;
 namespace Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250208124225_InitilaMigration")]
-    partial class InitilaMigration
+    [Migration("20250209132015_InitialMigration")]
+    partial class InitialMigration
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -29,14 +29,6 @@ namespace Persistence.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text")
                         .HasColumnName("id");
-
-                    b.Property<string>("AmazonId")
-                        .HasColumnType("text")
-                        .HasColumnName("amazon_id");
-
-                    b.Property<string>("AuthorKey")
-                        .HasColumnType("text")
-                        .HasColumnName("author_key");
 
                     b.Property<string>("AuthorName")
                         .HasColumnType("text")
@@ -54,42 +46,30 @@ namespace Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_date");
 
-                    b.Property<string>("DeweyDecimal")
-                        .HasColumnType("text")
-                        .HasColumnName("dewey_decimal");
-
                     b.Property<string>("FirstSentence")
                         .HasColumnType("text")
                         .HasColumnName("first_sentence");
 
-                    b.Property<string>("ISBN")
+                    b.Property<string>("MainGenre")
                         .HasColumnType("text")
-                        .HasColumnName("isbn");
-
-                    b.Property<bool?>("IsEbookAvailable")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_ebook_available");
-
-                    b.Property<string>("Language")
-                        .HasColumnType("text")
-                        .HasColumnName("language");
-
-                    b.Property<int?>("NumberOfPages")
-                        .HasColumnType("integer")
-                        .HasColumnName("number_of_pages");
+                        .HasColumnName("main_genre");
 
                     b.Property<string>("OpenLibraryId")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("open_library_id");
 
-                    b.Property<int?>("PublishYear")
+                    b.Property<int?>("PageCount")
                         .HasColumnType("integer")
+                        .HasColumnName("page_count");
+
+                    b.Property<string>("PublishYear")
+                        .HasColumnType("text")
                         .HasColumnName("publish_year");
 
-                    b.Property<decimal?>("Rating")
-                        .HasColumnType("numeric")
-                        .HasColumnName("rating");
+                    b.Property<int?>("RatingsAverage")
+                        .HasColumnType("integer")
+                        .HasColumnName("ratings_average");
 
                     b.Property<int?>("RatingsCount")
                         .HasColumnType("integer")
@@ -116,58 +96,6 @@ namespace Persistence.Migrations
                         .HasDatabaseName("ix_books_open_library_id");
 
                     b.ToTable("books");
-                });
-
-            modelBuilder.Entity("Domain.Entities.BookGenre", b =>
-                {
-                    b.Property<string>("BookId")
-                        .HasColumnType("text")
-                        .HasColumnName("book_id");
-
-                    b.Property<string>("GenreId")
-                        .HasColumnType("text")
-                        .HasColumnName("genre_id");
-
-                    b.HasKey("BookId", "GenreId")
-                        .HasName("pk_book_genres");
-
-                    b.HasIndex("GenreId")
-                        .HasDatabaseName("ix_book_genres_genre_id");
-
-                    b.ToTable("book_genres");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Genre", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("text")
-                        .HasColumnName("id");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text")
-                        .HasColumnName("created_by");
-
-                    b.Property<DateTimeOffset?>("CreatedDate")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_date");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnType("text")
-                        .HasColumnName("updated_by");
-
-                    b.Property<DateTimeOffset?>("UpdatedDate")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_date");
-
-                    b.HasKey("Id")
-                        .HasName("pk_genre");
-
-                    b.ToTable("genre");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
@@ -543,27 +471,6 @@ namespace Persistence.Migrations
                     b.ToTable("user_tokens", "Identity");
                 });
 
-            modelBuilder.Entity("Domain.Entities.BookGenre", b =>
-                {
-                    b.HasOne("Domain.Entities.Book", "Book")
-                        .WithMany("BookGenres")
-                        .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_book_genres_books_book_id");
-
-                    b.HasOne("Domain.Entities.Genre", "Genre")
-                        .WithMany()
-                        .HasForeignKey("GenreId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_book_genres_genre_genre_id");
-
-                    b.Navigation("Book");
-
-                    b.Navigation("Genre");
-                });
-
             modelBuilder.Entity("Domain.Entities.UserBookInteraction", b =>
                 {
                     b.HasOne("Domain.Entities.Book", "Book")
@@ -644,8 +551,6 @@ namespace Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.Book", b =>
                 {
-                    b.Navigation("BookGenres");
-
                     b.Navigation("UserInteractions");
                 });
 #pragma warning restore 612, 618

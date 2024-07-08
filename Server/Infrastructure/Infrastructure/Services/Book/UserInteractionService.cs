@@ -39,24 +39,31 @@
         }
 
         public async Task<Result<UserBookInteractionDto>> ToggleWatchlistAsync(
-                    string userId,
-                    string bookId,
-                    CancellationToken cancellationToken = default)
+            string userId,
+            string openLibraryId,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
-                    i => i.UserId == userId && i.BookId == bookId,
+                var book = await _bookRepository.FirstOrDefaultAsync<Book>(
+                    b => b.OpenLibraryId == openLibraryId,
                     cancellationToken);
 
-                if (interaction == null)
+                if (book == null)
                 {
-                    var book = await EnsureBookExistsAsync(bookId, cancellationToken);
+                    book = await EnsureBookExistsAsync(openLibraryId, cancellationToken);
                     if (book == null)
                     {
                         return Result<UserBookInteractionDto>.Failure("Book not found");
                     }
+                }
 
+                var interaction = await _interactionRepository.AsTracking()
+                    .FirstOrDefaultAsync(i => i.UserId == userId && i.BookId == book.Id,
+                        cancellationToken);
+
+                if (interaction == null)
+                {
                     interaction = new UserBookInteraction(userId, book.Id);
                     await _interactionRepository.AddAsync(interaction, cancellationToken);
                 }
@@ -66,44 +73,50 @@
                 if (!interaction.IsWatchlisted && !interaction.IsLiked && !interaction.Rating.HasValue)
                 {
                     await _interactionRepository.DeleteAsync(interaction, cancellationToken);
-                    await CleanupBookIfUnusedAsync(bookId, cancellationToken);
-                }
-                else
-                {
-                    await _interactionRepository.SaveChangesAsync(cancellationToken);
+                    await CleanupBookIfUnusedAsync(book.Id, cancellationToken);
                 }
 
-                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, bookId));
+                await _interactionRepository.SaveChangesAsync(cancellationToken);
+
+                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, openLibraryId));
                 await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
 
                 return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error toggling watchlist for user {UserId} and book {BookId}", userId, bookId);
+                _logger.LogError(ex, "Error toggling watchlist for user {UserId} and book {OpenLibraryId}",
+                    userId, openLibraryId);
                 return Result<UserBookInteractionDto>.Failure("Error updating watchlist status");
             }
         }
 
         public async Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
-            string userId,
-            string bookId,
-            CancellationToken cancellationToken = default)
+             string userId,
+             string openLibraryId,
+             CancellationToken cancellationToken = default)
         {
             try
             {
-                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
-                    i => i.UserId == userId && i.BookId == bookId,
+                var book = await _bookRepository.FirstOrDefaultAsync<Book>(
+                    b => b.OpenLibraryId == openLibraryId,
                     cancellationToken);
 
-                if (interaction == null)
+                if (book == null)
                 {
-                    var book = await EnsureBookExistsAsync(bookId, cancellationToken);
+                    book = await EnsureBookExistsAsync(openLibraryId, cancellationToken);
                     if (book == null)
                     {
                         return Result<UserBookInteractionDto>.Failure("Book not found");
                     }
+                }
 
+                var interaction = await _interactionRepository.AsTracking()
+                    .FirstOrDefaultAsync(i => i.UserId == userId && i.BookId == book.Id,
+                        cancellationToken);
+
+                if (interaction == null)
+                {
                     interaction = new UserBookInteraction(userId, book.Id);
                     await _interactionRepository.AddAsync(interaction, cancellationToken);
                 }
@@ -113,27 +126,27 @@
                 if (!interaction.IsWatchlisted && !interaction.IsLiked && !interaction.Rating.HasValue)
                 {
                     await _interactionRepository.DeleteAsync(interaction, cancellationToken);
-                    await CleanupBookIfUnusedAsync(bookId, cancellationToken);
-                }
-                else
-                {
-                    await _interactionRepository.SaveChangesAsync(cancellationToken);
+                    await CleanupBookIfUnusedAsync(book.Id, cancellationToken);
                 }
 
-                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, bookId));
+                await _interactionRepository.SaveChangesAsync(cancellationToken);
+
+                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, openLibraryId));
                 await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
 
                 return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error toggling like for user {UserId} and book {BookId}", userId, bookId);
+                _logger.LogError(ex, "Error toggling like for user {UserId} and book {OpenLibraryId}",
+                    userId, openLibraryId);
                 return Result<UserBookInteractionDto>.Failure("Error updating like status");
             }
         }
+
         public async Task<Result<UserBookInteractionDto>> RateBookAsync(
             string userId,
-            string bookId,
+            string openLibraryId,
             int rating,
             CancellationToken cancellationToken = default)
         {
@@ -144,18 +157,18 @@
                     return Result<UserBookInteractionDto>.Failure("Rating must be between 1 and 5");
                 }
 
+                var book = await EnsureBookExistsAsync(openLibraryId, cancellationToken);
+                if (book == null)
+                {
+                    return Result<UserBookInteractionDto>.Failure("Book not found");
+                }
+
                 var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
-                    i => i.UserId == userId && i.BookId == bookId,
+                    i => i.UserId == userId && i.BookId == book.Id,
                     cancellationToken);
 
                 if (interaction == null)
                 {
-                    var book = await EnsureBookExistsAsync(bookId, cancellationToken);
-                    if (book == null)
-                    {
-                        return Result<UserBookInteractionDto>.Failure("Book not found");
-                    }
-
                     interaction = new UserBookInteraction(userId, book.Id);
                     await _interactionRepository.AddAsync(interaction, cancellationToken);
                 }
@@ -163,14 +176,15 @@
                 interaction.UpdateInteraction(rating: rating);
                 await _interactionRepository.SaveChangesAsync(cancellationToken);
 
-                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, bookId));
+                interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, openLibraryId));
                 await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
 
                 return Result<UserBookInteractionDto>.SuccessResult(interaction.Adapt<UserBookInteractionDto>());
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error rating book for user {UserId} and book {BookId}", userId, bookId);
+                _logger.LogError(ex, "Error rating book for user {UserId} and book {OpenLibraryId}",
+                    userId, openLibraryId);
                 return Result<UserBookInteractionDto>.Failure("Error rating book");
             }
         }
@@ -224,10 +238,10 @@
         }
 
         public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> GetUserLikedBooksAsync(
-           string userId,
-           int page = 1,
-           int pageSize = 20,
-           CancellationToken cancellationToken = default)
+            string userId,
+            int page = 1,
+            int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -272,26 +286,34 @@
         }
 
         public async Task<Result<OpenLibraryBookDto>> EnrichWithUserInteraction(
-           OpenLibraryBookDto book,
-           string userId,
-           CancellationToken cancellationToken = default)
+            OpenLibraryBookDto book,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteractionDto>(
-                    i => i.UserId == userId && i.Book.OpenLibraryId == book.Id,
+                var dbBook = await _bookRepository.FirstOrDefaultAsync<Book>(
+                    b => b.OpenLibraryId == book.Id,
                     cancellationToken);
 
-                if (interaction != null)
+                if (dbBook != null)
                 {
-                    book.UserInteraction = interaction;
+                    var interaction = await _interactionRepository.FirstOrDefaultAsync<UserBookInteraction>(
+                        i => i.UserId == userId && i.BookId == dbBook.Id,
+                        cancellationToken);
+
+                    if (interaction != null)
+                    {
+                        book.UserInteraction = interaction.Adapt<UserBookInteractionDto>();
+                    }
                 }
 
                 return Result<OpenLibraryBookDto>.SuccessResult(book);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error enriching book {BookId} with user {UserId} interaction", book.Id, userId);
+                _logger.LogError(ex, "Error enriching book {BookId} with user {UserId} interaction",
+                    book.Id, userId);
                 return Result<OpenLibraryBookDto>.Failure("Error enriching book with user interaction");
             }
         }
@@ -303,21 +325,33 @@
         {
             try
             {
-                var bookIds = books.Select(b => b.Id).ToList();
-                var interactions = await _interactionRepository.AsNoTracking()
-                    .Where(i => i.UserId == userId && bookIds.Contains(i.Book.OpenLibraryId))
-                    .Include(i => i.Book)
+                var openLibraryIds = books.Select(b => b.Id).ToList();
+                var dbBooks = await _bookRepository.AsNoTracking()
+                    .Where(b => openLibraryIds.Contains(b.OpenLibraryId))
                     .ToListAsync(cancellationToken);
 
-                var interactionDict = interactions.ToDictionary(
-                    i => i.Book.OpenLibraryId,
-                    i => i.Adapt<UserBookInteractionDto>());
-
-                foreach (var book in books)
+                if (dbBooks.Any())
                 {
-                    if (interactionDict.TryGetValue(book.Id, out var interaction))
+                    var dbBookIds = dbBooks.Select(b => b.Id).ToList();
+                    var interactions = await _interactionRepository.AsNoTracking()
+                        .Where(i => i.UserId == userId && dbBookIds.Contains(i.BookId))
+                        .ToListAsync(cancellationToken);
+
+                    var interactionDict = interactions
+                        .Join(dbBooks,
+                            i => i.BookId,
+                            b => b.Id,
+                            (interaction, book) => new { book.OpenLibraryId, Interaction = interaction })
+                        .ToDictionary(
+                            x => x.OpenLibraryId,
+                            x => x.Interaction.Adapt<UserBookInteractionDto>());
+
+                    foreach (var book in books)
                     {
-                        book.UserInteraction = interaction;
+                        if (interactionDict.TryGetValue(book.Id, out var interaction))
+                        {
+                            book.UserInteraction = interaction;
+                        }
                     }
                 }
 
@@ -393,7 +427,9 @@
 
             if (!hasInteractions)
             {
-                var book = await _bookRepository.GetByIdAsync<Book>(bookId, cancellationToken);
+                var book = await _bookRepository.AsTracking()
+                    .FirstOrDefaultAsync(b => b.Id == bookId, cancellationToken);
+
                 if (book != null)
                 {
                     await _bookRepository.DeleteAsync(book, cancellationToken);

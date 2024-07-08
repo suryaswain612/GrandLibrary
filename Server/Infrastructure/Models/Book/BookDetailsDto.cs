@@ -4,9 +4,7 @@
 
     using Mapster;
 
-    using Domain.Entities;
-
-    public class BookDetailsDto : BaseDto<BookDetailsDto, BookDetailsResponse>, IMapFrom<Book>
+    public class BookDetailsDto : BaseDto<BookDetailsDto, BookDetailsResponse>, IMapFrom<BookDetailsResponse>
     {
         public string Id { get; set; }
         public string Title { get; set; }
@@ -42,12 +40,14 @@
                 .Map(dest => dest.Authors, src => src.Authors.Select(a => a.Author).ToList())
                 .Map(dest => dest.FirstPublishDate, src => src.FirstPublishDate)
                 .Map(dest => dest.FirstSentence, src => GetDescription(src.FirstSentence))
-                .Map(dest => dest.Excerpts, src => src.Excerpts.Select(e => new BookExcerpt
-                {
-                    Text = e.Text,
-                    Comment = e.Comment,
-                    AuthorKey = e.Author.Key
-                }).ToList())
+                .Map(dest => dest.Excerpts, src => src.Excerpts == null
+                    ? new List<BookExcerpt>()
+                    : src.Excerpts.Select(e => new BookExcerpt
+                    {
+                        Text = e.Text ?? string.Empty,
+                        Comment = e.Comment ?? string.Empty,
+                        AuthorKey = e.Author == null ? string.Empty : e.Author.Key ?? string.Empty
+                    }).ToList())
                 .Compile();
         }
 

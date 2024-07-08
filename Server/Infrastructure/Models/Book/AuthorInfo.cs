@@ -5,6 +5,6 @@
     public class AuthorInfo
     {
         [JsonPropertyName("key")]
-        public string Key { get; set; }
+        public string? Key { get; set; }
     }
 }
