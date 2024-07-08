@@ -100,6 +100,24 @@
             return await Mediator.Send(
                 new RateBookCommand(_user.Id, bookId, request.Rating)).ToActionResult();
         }
+
+        [Authorize]
+        [HttpGet("watchlist")]
+        [ProducesResponseType(typeof(Result<PaginatedResult<OpenLibraryBookDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<PaginatedResult<OpenLibraryBookDto>>>> GetWatchlist(
+            [FromQuery] int page = 1)
+        {
+            return await Mediator.Send(new GetUserWatchlistQuery(page)).ToActionResult();
+        }
+
+        [Authorize]
+        [HttpGet("liked")]
+        [ProducesResponseType(typeof(Result<PaginatedResult<OpenLibraryBookDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Result<PaginatedResult<OpenLibraryBookDto>>>> GetLikedBooks(
+            [FromQuery] int page = 1)
+        {
+            return await Mediator.Send(new GetUserLikedBooksQuery(page)).ToActionResult();
+        }
     }
 
     public class RateBookRequest
