@@ -217,7 +217,30 @@
 
                     if (bookResult.Success)
                     {
+                        var searchResult = await _openLibraryService.SearchAsync(
+                            $"key:/works/{interaction.Book.OpenLibraryId}",
+                            null,
+                            1,
+                            cancellationToken);
+
                         var bookDto = bookResult.Data.Adapt<OpenLibraryBookDto>();
+
+                        if (searchResult.Success && searchResult.Data.Data.Any())
+                        {
+                            var searchData = searchResult.Data.Data.First();
+                            bookDto.NumberOfPages = searchData.NumberOfPages;
+                            bookDto.RatingsCount = searchData.RatingsCount;
+                            bookDto.RatingsAverage = searchData.RatingsAverage;
+                            bookDto.Languages = searchData.Languages;
+                            bookDto.Author = searchData.Author;
+                            bookDto.CoverUrl = searchData.CoverUrl;
+                            bookDto.PublishYear = searchData.PublishYear;
+                            bookDto.Subjects = searchData.Subjects;
+                            bookDto.TimePeriod = searchData.TimePeriod;
+                            bookDto.AmazonIds = searchData.AmazonIds;
+                            bookDto.IsEbookAvailable = searchData.IsEbookAvailable;
+                        }
+
                         bookDto.UserInteraction = interaction.Adapt<UserBookInteractionDto>();
                         books.Add(bookDto);
                     }
@@ -265,7 +288,30 @@
 
                     if (bookResult.Success)
                     {
+                        var searchResult = await _openLibraryService.SearchAsync(
+                            $"key:/works/{interaction.Book.OpenLibraryId}",
+                            null,
+                            1,
+                            cancellationToken);
+
                         var bookDto = bookResult.Data.Adapt<OpenLibraryBookDto>();
+
+                        if (searchResult.Success && searchResult.Data.Data.Any())
+                        {
+                            var searchData = searchResult.Data.Data.First();
+                            bookDto.NumberOfPages = searchData.NumberOfPages;
+                            bookDto.RatingsCount = searchData.RatingsCount;
+                            bookDto.RatingsAverage = searchData.RatingsAverage;
+                            bookDto.Languages = searchData.Languages;
+                            bookDto.Author = searchData.Author;
+                            bookDto.CoverUrl = searchData.CoverUrl;
+                            bookDto.PublishYear = searchData.PublishYear;
+                            bookDto.Subjects = searchData.Subjects;
+                            bookDto.TimePeriod = searchData.TimePeriod;
+                            bookDto.AmazonIds = searchData.AmazonIds;
+                            bookDto.IsEbookAvailable = searchData.IsEbookAvailable;
+                        }
+
                         bookDto.UserInteraction = interaction.Adapt<UserBookInteractionDto>();
                         books.Add(bookDto);
                     }
