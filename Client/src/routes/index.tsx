@@ -1,10 +1,19 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom'
-import Home from '../pages/Home.tsx'
+import { lazy } from "react";
+import { AuthLayout } from "../components/layout/AuthLayout";
+
+const Home = lazy(() => import('../pages/Home'));
 
 const routes: RouteObject[] = [
   {
     path: "/",
     element: <Home />,
+  },
+  {
+    path: "/",
+    element: <AuthLayout />,
+    children: [
+    ],
   },
 ]
 
