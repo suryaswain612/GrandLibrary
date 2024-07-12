@@ -65,7 +65,55 @@ export default function Login() {
                     </p>
                 </div>
 
+                <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
+                    <div className="rounded-md space-y-4">
+                        <div>
+                            <label htmlFor="email" className="block text-sm font-medium text-library-text-primary dark:text-library-dark-text-primary">
+                                Email address
+                            </label>
+                            <input
+                                id="email"
+                                type="email"
+                                {...register('email')}
+                                className="mt-1 block w-full px-4 py-3 bg-white dark:bg-library-dark-background border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent transition-colors"
+                                disabled={isLoading}
+                            />
+                            {errors.email && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>
+                            )}
+                        </div>
+                        <div>
+                            <label htmlFor="password" className="block text-sm font-medium text-library-text-primary dark:text-library-dark-text-primary">
+                                Password
+                            </label>
+                            <input
+                                id="password"
+                                type="password"
+                                {...register('password')}
+                                className="mt-1 block w-full px-4 py-3 bg-white dark:bg-library-dark-background border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent transition-colors"
+                                disabled={isLoading}
+                            />
+                            {errors.password && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
+                            )}
+                        </div>
+                    </div>
 
+                    <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="w-full flex justify-center items-center gap-2 px-4 py-3 border border-transparent rounded-lg text-white bg-library-primary dark:bg-library-dark-primary hover:bg-library-secondary dark:hover:bg-library-dark-secondary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-library-primary dark:focus:ring-library-dark-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        {isLoading ? (
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                        ) : (
+                            <>
+                                <LogIn className="h-5 w-5" />
+                                Sign in
+                            </>
+                        )}
+                    </button>
+                </form>
 
                 {/* Decorative bottom border */}
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-library-wood/0 via-library-wood/30 dark:via-library-dark-wood/30 to-library-wood/0" />
