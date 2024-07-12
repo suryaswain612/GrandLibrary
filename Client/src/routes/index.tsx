@@ -3,6 +3,7 @@ import { lazy } from "react";
 import { AuthLayout } from "../components/layout/AuthLayout";
 
 const Home = lazy(() => import('../pages/Home'));
+const Login = lazy(() => import("../pages/Login"));
 
 const routes: RouteObject[] = [
   {
@@ -13,6 +14,7 @@ const routes: RouteObject[] = [
     path: "/",
     element: <AuthLayout />,
     children: [
+      { path: "login", element: <Login /> },
     ],
   },
 ]
