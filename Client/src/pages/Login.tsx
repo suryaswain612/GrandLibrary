@@ -5,6 +5,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'react-hot-toast';
 import { Loader2, LogIn, Book } from 'lucide-react';
+import { useLoginMutation } from '../features/auth/authApi';
+import { useAppDispatch } from '../app/hooks';
+import { setCredentials } from '../features/auth/authSlice';
 
 const loginSchema = z.object({
     email: z.string().email('Invalid email address'),
@@ -16,6 +19,8 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function Login() {
     const navigate = useNavigate();
     const location = useLocation();
+    const dispatch = useAppDispatch();
+    const [login] = useLoginMutation();
     const [isLoading, setIsLoading] = useState(false);
 
     const {
@@ -26,9 +31,11 @@ export default function Login() {
         resolver: zodResolver(loginSchema),
     });
 
-    const onSubmit = async () => {
+    const onSubmit = async (data: LoginFormData) => {
         try {
             setIsLoading(true);
+            const result = await login(data).unwrap();
+            dispatch(setCredentials(result));
 
             const from = location.state?.from?.pathname || '/';
             navigate(from, { replace: true });
