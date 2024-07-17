@@ -14,6 +14,14 @@ interface AuthResponse {
     refreshToken: string;
 }
 
+interface RegisterRequest {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+}
+
 export const authApi = createApi({
     reducerPath: 'authApi',
     baseQuery: fetchBaseQuery({
@@ -34,9 +42,17 @@ export const authApi = createApi({
                 body: credentials,
             }),
         }),
+        register: builder.mutation<AuthResponse, RegisterRequest>({
+            query: (userData) => ({
+                url: 'identity/register',
+                method: 'POST',
+                body: userData,
+            }),
+        }),
     }),
 });
 
 export const {
     useLoginMutation,
+    useRegisterMutation,
 } = authApi;
