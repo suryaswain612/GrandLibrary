@@ -1,5 +1,5 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom'
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { AuthLayout } from "../components/layout/AuthLayout";
 
 const Home = lazy(() => import('../pages/Home'));
@@ -15,8 +15,8 @@ const routes: RouteObject[] = [
     path: "/",
     element: <AuthLayout />,
     children: [
-      { path: "login", element: <Login /> },
-      { path: "register", element: <Register /> }
+      { path: "login", element: <Suspense fallback={"loading ..."}><Login /></Suspense> },
+      { path: "register", element: <Suspense fallback={"loading ..."}><Register /></Suspense> },
     ],
   },
 ]
