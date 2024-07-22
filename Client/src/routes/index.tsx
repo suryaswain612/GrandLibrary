@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom'
 import { lazy, Suspense } from "react";
-import { AuthLayout } from "../components/layout/AuthLayout";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 
 const Home = lazy(() => import('../pages/Home'));
 const Login = lazy(() => import("../pages/Login"));
@@ -10,20 +11,42 @@ const NotFound = lazy(() => import("../pages/NotFound"));
 const routes: RouteObject[] = [
   {
     path: "/",
-    element: <Home />,
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Home />
+      </Suspense>
+    ),
   },
   {
     path: "/",
     element: <AuthLayout />,
     children: [
-      { path: "login", element: <Suspense fallback={"loading ..."}><Login /></Suspense> },
-      { path: "register", element: <Suspense fallback={"loading ..."}><Register /></Suspense> },
+      {
+        path: "login",
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Login />
+          </Suspense>
+        )
+      },
+      {
+        path: "register",
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <Register />
+          </Suspense>
+        )
+      },
     ],
   },
   {
     path: "*",
-    element: <Suspense fallback={"loading ..."}><NotFound /></Suspense>
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <NotFound />
+      </Suspense>
+    )
   },
-]
+];
 
-export const router = createBrowserRouter(routes)
+export const router = createBrowserRouter(routes);
