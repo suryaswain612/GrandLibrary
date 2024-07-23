@@ -29,6 +29,7 @@ interface AuthState {
     token: string | null;
     refreshToken: string | null;
     isAuthenticated: boolean;
+    isLoading: boolean;
 }
 
 const loadState = (): AuthState => {
@@ -45,10 +46,14 @@ const loadState = (): AuthState => {
         token: null,
         refreshToken: null,
         isAuthenticated: false,
+        isLoading: false,
     };
 };
 
-const initialState: AuthState = loadState();
+const initialState: AuthState = {
+    ...loadState(),
+    isLoading: true,
+};
 
 export const authSlice = createSlice({
     name: "auth",
@@ -83,11 +88,15 @@ export const authSlice = createSlice({
             state.isAuthenticated = false;
             localStorage.removeItem("auth");
         },
+        setAuthLoading: (state, action: PayloadAction<boolean>) => {
+            state.isLoading = action.payload;
+        },
     },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, logout, setAuthLoading } = authSlice.actions;
 
+export const selectAuthLoading = (state: RootState) => state.auth.isLoading;
 export const selectCurrentUser = (state: RootState) => state.auth.user;
 export const selectIsAuthenticated = (state: RootState) =>
     state.auth.isAuthenticated;
