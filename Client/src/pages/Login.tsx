@@ -50,7 +50,6 @@ export default function Login() {
 
     return (
         <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-library-background dark:bg-library-dark-background relative">
-            {/* Victorian decorative pattern overlay */}
             <div className="absolute inset-0 victorian-border opacity-10 dark:opacity-5" />
 
             <div className="max-w-md w-full space-y-8 bg-library-paper dark:bg-library-dark-paper p-8 rounded-lg shadow-xl relative">
@@ -75,13 +74,11 @@ export default function Login() {
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
                     <div className="rounded-md space-y-4">
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-library-text-primary dark:text-library-dark-text-primary">
-                                Email address
-                            </label>
                             <input
                                 id="email"
                                 type="email"
                                 {...register('email')}
+                                placeholder="Email address"
                                 className="mt-1 block w-full px-4 py-3 bg-white dark:bg-library-dark-background border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent transition-colors"
                                 disabled={isLoading}
                             />
@@ -90,13 +87,11 @@ export default function Login() {
                             )}
                         </div>
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-library-text-primary dark:text-library-dark-text-primary">
-                                Password
-                            </label>
                             <input
                                 id="password"
                                 type="password"
                                 {...register('password')}
+                                placeholder="Password"
                                 className="mt-1 block w-full px-4 py-3 bg-white dark:bg-library-dark-background border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent transition-colors"
                                 disabled={isLoading}
                             />
@@ -122,7 +117,6 @@ export default function Login() {
                     </button>
                 </form>
 
-                {/* Decorative bottom border */}
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-library-wood/0 via-library-wood/30 dark:via-library-dark-wood/30 to-library-wood/0" />
             </div>
         </div>
