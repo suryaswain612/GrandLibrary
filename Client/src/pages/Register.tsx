@@ -63,9 +63,8 @@ export default function Register() {
     };
 
     return (
-        <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-library-background dark:bg-library-dark-background relative">
+        <div className="min-h-[calc(100vh-5rem)] pt-24 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-library-background dark:bg-library-dark-background relative">
             <div className="absolute inset-0 victorian-border opacity-10 dark:opacity-5" />
-
             <div className="max-w-md w-full space-y-8 bg-library-paper dark:bg-library-dark-paper p-8 rounded-lg shadow-xl relative">
                 <div className="text-center">
                     <div className="mx-auto w-16 h-16 bg-library-primary/10 dark:bg-library-dark-primary/10 rounded-full flex items-center justify-center">
