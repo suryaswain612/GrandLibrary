@@ -1,7 +1,17 @@
-import { Link } from 'react-router-dom';
-import { Book } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Book, LogOut, User } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { logout, selectCurrentUser } from '../../features/auth/authSlice';
 
 export function Navigation() {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const user = useAppSelector(selectCurrentUser);
+
+    const handleLogout = () => {
+        dispatch(logout());
+        navigate('/login');
+    };
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-library-paper dark:bg-library-dark-paper border-b border-library-wood/20 dark:border-library-dark-wood/20">
@@ -17,11 +27,39 @@ export function Navigation() {
                             </div>
                             <span className="text-xl font-serif font-bold">Grand Library</span>
                         </Link>
-
-
                     </div>
 
+                    <div className="flex items-center gap-6">
 
+                        {user ? (
+                            <div className="flex items-center gap-6">
+                                <Link
+                                    to="/profile"
+                                    className="flex items-center gap-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
+                                >
+                                    <div className="w-8 h-8 rounded-full bg-library-primary/10 dark:bg-library-dark-primary/10 flex items-center justify-center">
+                                        <User className="w-4 h-4" />
+                                    </div>
+                                    <span className="font-serif hidden md:inline">{user.firstName} {user.lastName}</span>
+                                </Link>
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-library-wood/30 dark:border-library-dark-wood/30 text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-wood/10 dark:hover:bg-library-dark-wood/10 transition-colors"
+                                >
+                                    <LogOut className="w-4 h-4" />
+                                    <span className="font-serif hidden md:inline">Logout</span>
+                                </button>
+                            </div>
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-library-primary dark:bg-library-dark-primary text-white hover:bg-library-secondary dark:hover:bg-library-dark-secondary transition-colors"
+                            >
+                                <User className="w-4 h-4" />
+                                <span className="font-serif">Sign In</span>
+                            </Link>
+                        )}
+                    </div>
                 </div>
             </div>
         </nav>
