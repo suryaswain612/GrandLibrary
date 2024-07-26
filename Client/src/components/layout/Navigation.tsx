@@ -1,16 +1,23 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Book, LogOut, User } from 'lucide-react';
+import { Book, LogOut, User, Moon, Sun } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout, selectCurrentUser } from '../../features/auth/authSlice';
+import { useState } from 'react';
 
 export function Navigation() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const user = useAppSelector(selectCurrentUser);
+    const [isDark, setIsDark] = useState(false);
 
     const handleLogout = () => {
         dispatch(logout());
         navigate('/login');
+    };
+
+    const toggleDarkMode = () => {
+        setIsDark(!isDark);
+        document.documentElement.classList.toggle('dark');
     };
 
     return (
@@ -27,9 +34,25 @@ export function Navigation() {
                             </div>
                             <span className="text-xl font-serif font-bold">Grand Library</span>
                         </Link>
+
+                        <div className="hidden md:flex items-center gap-6">
+                            <Link
+                                to="/browse"
+                                className="font-serif text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
+                            >
+                                Browse Stories
+                            </Link>
+                        </div>
                     </div>
 
                     <div className="flex items-center gap-6">
+                        <button
+                            onClick={toggleDarkMode}
+                            className="p-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
+                            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                        >
+                            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                        </button>
 
                         {user ? (
                             <div className="flex items-center gap-6">
