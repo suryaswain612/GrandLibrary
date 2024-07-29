@@ -1,7 +1,16 @@
+import { motion } from 'framer-motion';
+import { Hero } from '../components/home/Hero';
+
 export default function Home() {
-    return (
-      <div className="min-h-screen bg-gray-100 p-4">
-        <h1 className="text-3xl font-bold">Welcome to GrandLibrary</h1>
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Hero />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       </div>
-    )
-  }
+    </motion.div>
+  );
+}

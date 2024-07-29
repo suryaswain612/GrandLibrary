@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'url'
 import js from '@eslint/js'
 import globals from 'globals'
 import reactPlugin from 'eslint-plugin-react'
