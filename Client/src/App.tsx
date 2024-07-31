@@ -11,7 +11,7 @@ function App() {
       <ErrorBoundary>
         <div className="min-h-screen bg-library-background dark:bg-library-dark-background transition-colors">
           <RouterProvider router={router} />
-          <Toaster position="top-right" />
+          <Toaster position="top-center" />
         </div>
       </ErrorBoundary>
     </Provider>

@@ -1,19 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Book, LogOut, User, Moon, Sun } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { logout, selectCurrentUser } from '../../features/auth/authSlice';
+import { Link } from 'react-router-dom';
+import { Book, User, Moon, Sun } from 'lucide-react';
+import { useAppSelector } from '../../app/hooks';
+import { selectCurrentUser } from '../../features/auth/authSlice';
 import { useState } from 'react';
+import { LogoutButton } from '../common/LogoutButton';
 
 export function Navigation() {
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
     const user = useAppSelector(selectCurrentUser);
     const [isDark, setIsDark] = useState(false);
-
-    const handleLogout = () => {
-        dispatch(logout());
-        navigate('/login');
-    };
 
     const toggleDarkMode = () => {
         setIsDark(!isDark);
@@ -65,13 +59,7 @@ export function Navigation() {
                                     </div>
                                     <span className="font-serif hidden md:inline">{user.firstName} {user.lastName}</span>
                                 </Link>
-                                <button
-                                    onClick={handleLogout}
-                                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-library-wood/30 dark:border-library-dark-wood/30 text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-wood/10 dark:hover:bg-library-dark-wood/10 transition-colors"
-                                >
-                                    <LogOut className="w-4 h-4" />
-                                    <span className="font-serif hidden md:inline">Logout</span>
-                                </button>
+                                <LogoutButton />
                             </div>
                         ) : (
                             <Link

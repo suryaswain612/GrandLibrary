@@ -1,92 +1,71 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { jwtDecode } from "jwt-decode";
-import type { RootState } from "../../store";
+import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
+import type { RootState } from '../../store';
+import { AuthState, AuthResponse } from '../../types/authTypes';
+import { parseUserFromToken, verifyToken } from '../../lib/authUtils';
+import { authApi } from './authApi';
 
-interface DecodedToken {
-    Id: string;
-    Email: string;
-    FirstName: string;
-    LastName: string;
-    Username: string;
-    ip: string;
-    roles: string;
-    exp: number;
-    iss: string;
-    aud: string;
-}
+const AUTH_STORAGE_KEY = 'auth';
 
-interface User {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    username: string;
-    roles: string;
-}
-
-interface AuthState {
-    user: User | null;
-    token: string | null;
-    refreshToken: string | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-}
+const getInitialState = (): AuthState => ({
+    user: null,
+    token: null,
+    refreshToken: null,
+    refreshTokenExpiryTime: null,
+    isAuthenticated: false,
+    isLoading: false,
+});
 
 const loadState = (): AuthState => {
     try {
-        const authState = localStorage.getItem("auth");
+        const authState = localStorage.getItem(AUTH_STORAGE_KEY);
         if (authState) {
-            return JSON.parse(authState);
+            const parsedState = JSON.parse(authState);
+            if (parsedState.token && !verifyToken(parsedState.token)) {
+                return getInitialState();
+            }
+            return parsedState;
         }
     } catch (e) {
-        console.error("Error loading auth state:", e);
+        console.error('Error loading auth state:', e);
     }
-    return {
-        user: null,
-        token: null,
-        refreshToken: null,
-        isAuthenticated: false,
-        isLoading: false,
-    };
+    return getInitialState();
 };
 
-const initialState: AuthState = {
-    ...loadState(),
-    isLoading: true,
-};
+export const logoutUser = createAsyncThunk(
+    'auth/logoutUser',
+    async (_, { getState, dispatch }) => {
+        const state = getState() as RootState;
+        const userEmail = state.auth.user?.email;
+
+        if (userEmail) {
+            try {
+                await dispatch(authApi.endpoints.logout.initiate(userEmail)).unwrap();
+            } catch (error) {
+                console.error('Server logout failed:', error);
+            }
+        }
+        dispatch(authSlice.actions.clearAuth());
+    }
+);
 
 export const authSlice = createSlice({
-    name: "auth",
-    initialState,
+    name: 'auth',
+    initialState: loadState(),
     reducers: {
-        setCredentials: (
-            state,
-            action: PayloadAction<{ accessToken: string; refreshToken: string; refreshTokenExpiryTime: string }>
-        ) => {
-            try {
-                const decoded: DecodedToken = jwtDecode(action.payload.accessToken);
-                state.user = {
-                    id: decoded.Id,
-                    email: decoded.Email,
-                    firstName: decoded.FirstName,
-                    lastName: decoded.LastName,
-                    username: decoded.Username,
-                    roles: decoded.roles,
-                };
+        setCredentials: (state, action: PayloadAction<AuthResponse>) => {
+            const user = parseUserFromToken(action.payload.accessToken);
+            if (user) {
+                state.user = user;
                 state.token = action.payload.accessToken;
                 state.refreshToken = action.payload.refreshToken;
+                state.refreshTokenExpiryTime = action.payload.refreshTokenExpiryTime;
                 state.isAuthenticated = true;
-                localStorage.setItem("auth", JSON.stringify(state));
-            } catch (error) {
-                console.error("Invalid token format:", error);
+                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state));
             }
         },
-        logout: (state) => {
-            state.user = null;
-            state.token = null;
-            state.refreshToken = null;
-            state.isAuthenticated = false;
-            localStorage.removeItem("auth");
+        clearAuth: (state) => {
+            Object.assign(state, getInitialState());
+            localStorage.removeItem(AUTH_STORAGE_KEY);
         },
         setAuthLoading: (state, action: PayloadAction<boolean>) => {
             state.isLoading = action.payload;
@@ -94,11 +73,11 @@ export const authSlice = createSlice({
     },
 });
 
-export const { setCredentials, logout, setAuthLoading } = authSlice.actions;
+export const { setCredentials, clearAuth, setAuthLoading } = authSlice.actions;
 
-export const selectAuthLoading = (state: RootState) => state.auth.isLoading;
 export const selectCurrentUser = (state: RootState) => state.auth.user;
-export const selectIsAuthenticated = (state: RootState) =>
-    state.auth.isAuthenticated;
+export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated;
+export const selectAuthLoading = (state: RootState) => state.auth.isLoading;
+export const selectToken = (state: RootState) => state.auth.token;
 
 export default authSlice.reducer;

@@ -1,31 +1,13 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { RootState } from '../../store';
+import { AuthResponse, LoginRequest, RegisterRequest } from '../../types/authTypes';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-interface LoginRequest {
-    email: string;
-    password: string;
-}
-
-interface AuthResponse {
-    accessToken: string,
-    refreshTokenExpiryTime: string;
-    refreshToken: string;
-}
-
-interface RegisterRequest {
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-}
 
 export const authApi = createApi({
     reducerPath: 'authApi',
     baseQuery: fetchBaseQuery({
-        baseUrl: API_BASE_URL + '/api',
+        baseUrl: `${API_BASE_URL}/api`,
         prepareHeaders: (headers, { getState }) => {
             const token = (getState() as RootState).auth.token;
             if (token) {
@@ -49,10 +31,18 @@ export const authApi = createApi({
                 body: userData,
             }),
         }),
+        logout: builder.mutation<void, string>({
+            query: (email) => ({
+                url: 'identity/logout',
+                method: 'POST',
+                body: { email },
+            }),
+        }),
     }),
 });
 
 export const {
     useLoginMutation,
     useRegisterMutation,
+    useLogoutMutation,
 } = authApi;
