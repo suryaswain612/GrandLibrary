@@ -62,6 +62,18 @@ export function Hero() {
                     </main>
                 </div>
             </div>
+
+            <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+                <div className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full relative">
+                    <div className="absolute inset-0 bg-library-paper dark:bg-library-dark-paper opacity-20" />
+                    <img
+                        className="h-full w-full object-cover"
+                        src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80"
+                        alt="Victorian library interior"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-library-paper dark:from-library-dark-paper via-transparent to-transparent lg:from-transparent" />
+                </div>
+            </div>
         </div>
     );
 }
