@@ -38,6 +38,11 @@ export function Hero() {
                                 <div className="h-px w-16 bg-library-wood dark:bg-library-dark-wood" />
                             </div>
 
+                            <p className="mt-3 text-base text-library-text-secondary dark:text-library-dark-text-secondary sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                Step into a world of endless stories. Discover tales that will transport you through time,
+                                across worlds, and into the depths of imagination.
+                            </p>
+
                         </motion.div>
                     </main>
                 </div>
