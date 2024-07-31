@@ -43,6 +43,21 @@ export function Hero() {
                                 across worlds, and into the depths of imagination.
                             </p>
 
+                            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:justify-center lg:justify-start gap-4">
+                                <Link
+                                    to="/browse"
+                                    className="group relative flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-library-primary dark:bg-library-dark-primary hover:bg-library-secondary dark:hover:bg-library-dark-secondary transition-colors duration-300"
+                                >
+                                    <BookOpen className="w-5 h-5 mr-2" />
+                                    Begin Your Journey
+                                </Link>
+                                <Link
+                                    to="/about"
+                                    className="group relative flex items-center justify-center px-8 py-3 border-2 border-library-wood dark:border-library-dark-wood text-base font-medium rounded-lg text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-wood/10 dark:hover:bg-library-dark-wood/10 transition-colors duration-300"
+                                >
+                                    Learn More
+                                </Link>
+                            </div>
                         </motion.div>
                     </main>
                 </div>
