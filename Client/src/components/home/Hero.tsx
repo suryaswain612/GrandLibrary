@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Book, Feather, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import heroImage from '../../assets/hero.png';
 
 export function Hero() {
     return (
@@ -68,7 +69,8 @@ export function Hero() {
                     <div className="absolute inset-0 bg-library-paper dark:bg-library-dark-paper opacity-20" />
                     <img
                         className="h-full w-full object-cover"
-                        src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80"
+                        src={heroImage}
+                        // src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80"
                         alt="Victorian library interior"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-library-paper dark:from-library-dark-paper via-transparent to-transparent lg:from-transparent" />
