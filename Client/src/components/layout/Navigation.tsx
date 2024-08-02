@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Book, User, Moon, Sun } from 'lucide-react';
-import { useAppSelector } from '../../app/hooks';
+import { useAppSelector } from '../../store/hooks';
 import { selectCurrentUser } from '../../features/auth/authSlice';
 import { useState } from 'react';
 import { LogoutButton } from '../common/LogoutButton';

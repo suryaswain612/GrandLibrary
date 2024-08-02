@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { toast } from 'react-hot-toast';
 import { Loader2, LogIn, Book } from 'lucide-react';
 import { useLoginMutation } from '../features/auth/authApi';
-import { useAppDispatch } from '../app/hooks';
+import { useAppDispatch } from '../store/hooks';
 import { setCredentials } from '../features/auth/authSlice';
 
 const loginSchema = z.object({
