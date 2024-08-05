@@ -1,21 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { RootState } from '../../store';
+import { createApi } from '@reduxjs/toolkit/query/react';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../../types/authTypes';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { baseQuery } from './autQueries';
 
 export const authApi = createApi({
     reducerPath: 'authApi',
-    baseQuery: fetchBaseQuery({
-        baseUrl: `${API_BASE_URL}/api`,
-        prepareHeaders: (headers, { getState }) => {
-            const token = (getState() as RootState).auth.token;
-            if (token) {
-                headers.set('authorization', `Bearer ${token}`);
-            }
-            return headers;
-        },
-    }),
+    baseQuery,
     endpoints: (builder) => ({
         login: builder.mutation<AuthResponse, LoginRequest>({
             query: (credentials) => ({
@@ -38,6 +27,16 @@ export const authApi = createApi({
                 body: { email },
             }),
         }),
+        refresh: builder.mutation<
+            AuthResponse,
+            { email: string; refreshToken: string }
+        >({
+            query: (refreshData) => ({
+                url: 'identity/refresh',
+                method: 'POST',
+                body: refreshData,
+            }),
+        }),
     }),
 });
 
@@ -45,4 +44,5 @@ export const {
     useLoginMutation,
     useRegisterMutation,
     useLogoutMutation,
+    useRefreshMutation,
 } = authApi;
