@@ -80,13 +80,15 @@ export interface PaginatedResult<T> {
 }
 
 export interface BooksState {
-    allBooks: PaginatedResult<Book> | null;
-    filteredBooks: Book[] | null;
+    currentBooks: PaginatedResult<Book> | null;
     selectedBook: BookDetails | null;
     selectedAuthor: AuthorDetails | null;
     watchlist: PaginatedResult<Book> | null;
     likedBooks: PaginatedResult<Book> | null;
-    searchQuery: string;
+    searchParams: {
+        query: string;
+        page: number;
+    };
     isLoading: boolean;
     error: string | null;
 }
