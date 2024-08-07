@@ -14,9 +14,18 @@ export const booksApi = createApi({
             }),
             providesTags: ['Books']
         }),
+
+        getBookById: builder.query<BookDetails, string>({
+            query: (id) => `/${id}`,
+            providesTags: (result, error, id) => [{ type: 'BookDetails', id }]
+        }),
+
+
     })
 });
 
 export const {
     useGetAllBooksQuery,
+    useGetBookByIdQuery,
+
 } = booksApi;
