@@ -24,6 +24,14 @@ export const booksApi = createApi({
             query: (authorKey) => `/author/${authorKey}`,
         }),
 
+        getWatchlist: builder.query<PaginatedResult<Book>, number>({
+            query: (page = 1) => ({
+                url: 'watchlist',
+                params: { page }
+            }),
+            providesTags: ['Watchlist']
+        }),
+
 
     })
 });
@@ -32,5 +40,6 @@ export const {
     useGetAllBooksQuery,
     useGetBookByIdQuery,
     useGetAuthorDetailsQuery,
+    useGetWatchlistQuery,
 
 } = booksApi;
