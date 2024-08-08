@@ -32,6 +32,14 @@ export const booksApi = createApi({
             providesTags: ['Watchlist']
         }),
 
+        getLikedBooks: builder.query<PaginatedResult<Book>, number>({
+            query: (page = 1) => ({
+                url: 'liked',
+                params: { page }
+            }),
+            providesTags: ['LikedBooks']
+        }),
+
 
     })
 });
@@ -41,5 +49,6 @@ export const {
     useGetBookByIdQuery,
     useGetAuthorDetailsQuery,
     useGetWatchlistQuery,
+    useGetLikedBooksQuery,
 
 } = booksApi;
