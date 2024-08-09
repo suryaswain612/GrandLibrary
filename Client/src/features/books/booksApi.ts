@@ -52,6 +52,18 @@ export const booksApi = createApi({
             ]
         }),
 
+        addToWatchlist: builder.mutation<UserBookInteraction, string>({
+            query: (bookId) => ({
+                url: `${bookId}/watchlist`,
+                method: 'POST'
+            }),
+            invalidatesTags: (result, error, bookId) => [
+                { type: 'BookDetails', id: bookId },
+                'Watchlist',
+                'Books'
+            ]
+        }),
+
 
     })
 });
@@ -63,5 +75,6 @@ export const {
     useGetWatchlistQuery,
     useGetLikedBooksQuery,
     useLikeBookMutation,
+    useAddToWatchlistMutation,
 
 } = booksApi;
