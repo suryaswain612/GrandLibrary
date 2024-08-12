@@ -64,7 +64,17 @@ export const booksApi = createApi({
             ]
         }),
 
-
+        rateBook: builder.mutation<UserBookInteraction, { bookId: string; rating: number }>({
+            query: ({ bookId, rating }) => ({
+                url: `${bookId}/rate`,
+                method: 'POST',
+                body: { rating }
+            }),
+            invalidatesTags: (result, error, { bookId }) => [
+                { type: 'BookDetails', id: bookId },
+                'Books'
+            ]
+        })
     })
 });
 
@@ -76,5 +86,5 @@ export const {
     useGetLikedBooksQuery,
     useLikeBookMutation,
     useAddToWatchlistMutation,
-
+    useRateBookMutation
 } = booksApi;
