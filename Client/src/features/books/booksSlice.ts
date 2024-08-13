@@ -26,6 +26,9 @@ export const booksSlice = createSlice({
         setSelectedBook: (state, action: PayloadAction<BookDetails | null>) => {
             state.selectedBook = action.payload;
         },
+        setSelectedAuthor: (state, action: PayloadAction<AuthorDetails | null>) => {
+            state.selectedAuthor = action.payload;
+        },
 
     }
 });
@@ -33,11 +36,13 @@ export const booksSlice = createSlice({
 export const {
     setCurrentBooks,
     setSelectedBook,
+    setSelectedAuthor,
 
 } = booksSlice.actions;
 
 export const selectCurrentBooks = (state: RootState) => state.books.currentBooks;
 export const selectSelectedBook = (state: RootState) => state.books.selectedBook;
+export const selectSelectedAuthor = (state: RootState) => state.books.selectedAuthor;
 
 
 export default booksSlice.reducer;
