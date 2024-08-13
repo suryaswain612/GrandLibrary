@@ -1,0 +1,38 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { RootState } from '../../store';
+import { BooksState, PaginatedResult, Book, BookDetails, AuthorDetails } from '../../types/bookTypes';
+
+const initialState: BooksState = {
+    currentBooks: null,
+    selectedBook: null,
+    selectedAuthor: null,
+    watchlist: null,
+    likedBooks: null,
+    searchParams: {
+        query: '',
+        page: 1
+    },
+    isLoading: false,
+    error: null
+};
+
+export const booksSlice = createSlice({
+    name: 'books',
+    initialState,
+    reducers: {
+        setCurrentBooks: (state, action: PayloadAction<PaginatedResult<Book> | null>) => {
+            state.currentBooks = action.payload;
+        },
+
+    }
+});
+
+export const {
+    setCurrentBooks,
+
+} = booksSlice.actions;
+
+export const selectCurrentBooks = (state: RootState) => state.books.currentBooks;
+
+
+export default booksSlice.reducer;
