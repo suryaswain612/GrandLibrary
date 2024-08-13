@@ -23,16 +23,21 @@ export const booksSlice = createSlice({
         setCurrentBooks: (state, action: PayloadAction<PaginatedResult<Book> | null>) => {
             state.currentBooks = action.payload;
         },
+        setSelectedBook: (state, action: PayloadAction<BookDetails | null>) => {
+            state.selectedBook = action.payload;
+        },
 
     }
 });
 
 export const {
     setCurrentBooks,
+    setSelectedBook,
 
 } = booksSlice.actions;
 
 export const selectCurrentBooks = (state: RootState) => state.books.currentBooks;
+export const selectSelectedBook = (state: RootState) => state.books.selectedBook;
 
 
 export default booksSlice.reducer;
