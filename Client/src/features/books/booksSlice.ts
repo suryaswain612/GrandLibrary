@@ -29,6 +29,9 @@ export const booksSlice = createSlice({
         setSelectedAuthor: (state, action: PayloadAction<AuthorDetails | null>) => {
             state.selectedAuthor = action.payload;
         },
+        setWatchlist: (state, action: PayloadAction<PaginatedResult<Book> | null>) => {
+            state.watchlist = action.payload;
+        },
 
     }
 });
@@ -37,12 +40,14 @@ export const {
     setCurrentBooks,
     setSelectedBook,
     setSelectedAuthor,
+    setWatchlist,
 
 } = booksSlice.actions;
 
 export const selectCurrentBooks = (state: RootState) => state.books.currentBooks;
 export const selectSelectedBook = (state: RootState) => state.books.selectedBook;
 export const selectSelectedAuthor = (state: RootState) => state.books.selectedAuthor;
+export const selectWatchlist = (state: RootState) => state.books.watchlist;
 
 
 export default booksSlice.reducer;
