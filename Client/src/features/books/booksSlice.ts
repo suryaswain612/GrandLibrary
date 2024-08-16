@@ -38,7 +38,15 @@ export const booksSlice = createSlice({
         updateSearchParams: (state, action: PayloadAction<Partial<typeof initialState.searchParams>>) => {
             state.searchParams = { ...state.searchParams, ...action.payload };
         },
-
+        setLoading: (state, action: PayloadAction<boolean>) => {
+            state.isLoading = action.payload;
+        },
+        setError: (state, action: PayloadAction<string | null>) => {
+            state.error = action.payload;
+        },
+        clearBooksState: (state) => {
+            Object.assign(state, initialState);
+        }
     }
 });
 
@@ -49,7 +57,9 @@ export const {
     setWatchlist,
     setLikedBooks,
     updateSearchParams,
-
+    setLoading,
+    setError,
+    clearBooksState
 } = booksSlice.actions;
 
 export const selectCurrentBooks = (state: RootState) => state.books.currentBooks;
@@ -58,6 +68,7 @@ export const selectSelectedAuthor = (state: RootState) => state.books.selectedAu
 export const selectWatchlist = (state: RootState) => state.books.watchlist;
 export const selectLikedBooks = (state: RootState) => state.books.likedBooks;
 export const selectSearchParams = (state: RootState) => state.books.searchParams;
-
+export const selectBooksLoading = (state: RootState) => state.books.isLoading;
+export const selectBooksError = (state: RootState) => state.books.error;
 
 export default booksSlice.reducer;
