@@ -30,7 +30,21 @@ export function WatchlistButton({
         e.preventDefault();
         e.stopPropagation();
 
+        if (!isAuthenticated) {
+            toast.error('Please log in to manage your watchlist');
+            navigate('/login', { state: { from: window.location.pathname } });
+            return;
+        }
 
+        try {
+            await addToWatchlist(bookId).unwrap();
+            toast.success(
+                isWatchlisted ? 'Removed from watchlist' : 'Added to watchlist'
+            );
+        } catch (error) {
+            toast.error('Failed to update watchlist');
+            console.error('Watchlist error:', error);
+        }
     };
 
     const sizeClasses = {
@@ -39,7 +53,26 @@ export function WatchlistButton({
         lg: 'w-6 h-6',
     };
 
-
+    if (variant === 'icon') {
+        return (
+            <button
+                onClick={handleWatchlist}
+                disabled={isLoading}
+                className={cn(
+                    'p-2 bg-white/90 rounded-full hover:bg-white transition-colors duration-200',
+                    'text-gray-600 hover:bg-library-primary/20 dark:hover:bg-library-dark-primary/20 shadow-md',
+                    isWatchlisted && 'text-library-primary dark:text-library-dark-primary',
+                    isLoading && 'opacity-50 cursor-not-allowed',
+                    className
+                )}
+                title={isWatchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
+            >
+                <Bookmark
+                    className={cn(sizeClasses[size], isWatchlisted && 'fill-current')}
+                />
+            </button>
+        );
+    }
 
     return (
         <button
