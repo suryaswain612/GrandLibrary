@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion';
 
 interface Book3DProps {
-    coverImage: string;
+    coverUrl: string | null;
     onClick: () => void;
 }
 
-export function Book3D({ coverImage, onClick }: Book3DProps) {
+export function Book3D({ coverUrl, onClick }: Book3DProps) {
     return (
         <motion.div
             className="relative w-40 h-56 cursor-pointer [transform-style:preserve-3d] group"
@@ -15,7 +15,7 @@ export function Book3D({ coverImage, onClick }: Book3DProps) {
         >
             <motion.div
                 className="absolute w-full h-full bg-cover bg-center rounded-r-md shadow-xl [transform:translateZ(20px)]"
-                style={{ backgroundImage: `url(${coverImage})` }}
+                style={{ backgroundImage: `url(${coverUrl})` }}
             >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent rounded-r-md" />
             </motion.div>

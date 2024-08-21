@@ -9,14 +9,14 @@ export const booksApi = createApi({
     endpoints: (builder) => ({
         getAllBooks: builder.query<PaginatedResult<Book>, { page?: number, query?: string }>({
             query: ({ page = 1, query = '' }) => ({
-                url: 'search',
+                url: 'books/search',
                 params: { page, query }
             }),
             providesTags: ['Books']
         }),
 
         getBookById: builder.query<BookDetails, string>({
-            query: (id) => `/${id}`,
+            query: (id) => `books/${id}`,
             providesTags: (result, error, id) => [{ type: 'BookDetails', id }]
         }),
 
@@ -26,7 +26,7 @@ export const booksApi = createApi({
 
         getWatchlist: builder.query<PaginatedResult<Book>, number>({
             query: (page = 1) => ({
-                url: 'watchlist',
+                url: 'books/watchlist',
                 params: { page }
             }),
             providesTags: ['Watchlist']
@@ -34,7 +34,7 @@ export const booksApi = createApi({
 
         getLikedBooks: builder.query<PaginatedResult<Book>, number>({
             query: (page = 1) => ({
-                url: 'liked',
+                url: 'books/liked',
                 params: { page }
             }),
             providesTags: ['LikedBooks']
@@ -42,7 +42,7 @@ export const booksApi = createApi({
 
         likeBook: builder.mutation<UserBookInteraction, string>({
             query: (bookId) => ({
-                url: `${bookId}/like`,
+                url: `books/${bookId}/like`,
                 method: 'POST'
             }),
             invalidatesTags: (result, error, bookId) => [
@@ -54,7 +54,7 @@ export const booksApi = createApi({
 
         addToWatchlist: builder.mutation<UserBookInteraction, string>({
             query: (bookId) => ({
-                url: `${bookId}/watchlist`,
+                url: `books/${bookId}/watchlist`,
                 method: 'POST'
             }),
             invalidatesTags: (result, error, bookId) => [
@@ -66,7 +66,7 @@ export const booksApi = createApi({
 
         rateBook: builder.mutation<UserBookInteraction, { bookId: string; rating: number }>({
             query: ({ bookId, rating }) => ({
-                url: `${bookId}/rate`,
+                url: `books/${bookId}/rate`,
                 method: 'POST',
                 body: { rating }
             }),
