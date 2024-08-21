@@ -1,5 +1,6 @@
 import { useGetAllBooksQuery } from '../../features/books/booksApi';
 import { Loader2 } from 'lucide-react';
+import { BookCard } from './BookCard';
 
 export function FeaturedBooks() {
     const { data: books, isLoading, error } = useGetAllBooksQuery({ page: 1, query: "" });
@@ -28,7 +29,7 @@ export function FeaturedBooks() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
                     {books?.data.map((book, index) => (
-                        <></>
+                        <BookCard key={book.id} book={book} index={index} />
                     ))}
                 </div>
             </div>
