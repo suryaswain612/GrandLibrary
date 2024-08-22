@@ -17,7 +17,7 @@ export const booksApi = createApi({
 
         getBookById: builder.query<BookDetails, string>({
             query: (id) => `books/${id}`,
-            providesTags: (result, error, id) => [{ type: 'BookDetails', id }]
+            providesTags: (_result, _error, id) => [{ type: 'BookDetails', id }]
         }),
 
         getAuthorDetails: builder.query<AuthorDetails, string>({
@@ -45,7 +45,7 @@ export const booksApi = createApi({
                 url: `books/${bookId}/like`,
                 method: 'POST'
             }),
-            invalidatesTags: (result, error, bookId) => [
+            invalidatesTags: (_result, _error, bookId) => [
                 { type: 'BookDetails', id: bookId },
                 'LikedBooks',
                 'Books'
@@ -57,7 +57,7 @@ export const booksApi = createApi({
                 url: `books/${bookId}/watchlist`,
                 method: 'POST'
             }),
-            invalidatesTags: (result, error, bookId) => [
+            invalidatesTags: (_result, _error, bookId) => [
                 { type: 'BookDetails', id: bookId },
                 'Watchlist',
                 'Books'
@@ -70,7 +70,7 @@ export const booksApi = createApi({
                 method: 'POST',
                 body: { rating }
             }),
-            invalidatesTags: (result, error, { bookId }) => [
+            invalidatesTags: (_result, _error, { bookId }) => [
                 { type: 'BookDetails', id: bookId },
                 'Books'
             ]
