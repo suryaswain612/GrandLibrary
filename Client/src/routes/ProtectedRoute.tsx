@@ -7,8 +7,8 @@ import {
     setAuthLoading,
     logoutUser
 } from '../features/auth/authSlice';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { verifyToken } from '../lib/authUtils';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 interface ProtectedRouteProps {
     children: React.ReactNode;

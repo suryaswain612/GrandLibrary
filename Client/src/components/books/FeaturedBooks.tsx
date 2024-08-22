@@ -1,6 +1,6 @@
 import { useGetAllBooksQuery } from '../../features/books/booksApi';
-import { Loader2 } from 'lucide-react';
 import { BookCard } from './BookCard';
+import LoadingSpinner from '../common/LoadingSpinner';
 
 export function FeaturedBooks() {
     const { data: books, isLoading, error } = useGetAllBooksQuery({ page: 1, query: "" });
@@ -8,7 +8,7 @@ export function FeaturedBooks() {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-library-primary dark:text-library-dark-primary" />
+                <LoadingSpinner size="large" />
             </div>
         );
     }
