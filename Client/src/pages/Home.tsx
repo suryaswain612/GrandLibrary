@@ -10,9 +10,7 @@ export default function Home() {
       transition={{ duration: 0.3 }}
     >
       <Hero />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <FeaturedBooks />
-      </div>
+      <FeaturedBooks />
     </motion.div>
   );
 }
