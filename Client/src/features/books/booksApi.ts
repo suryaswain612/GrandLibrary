@@ -21,7 +21,7 @@ export const booksApi = createApi({
         }),
 
         getAuthorDetails: builder.query<AuthorDetails, string>({
-            query: (authorKey) => `/author/${authorKey}`,
+            query: (authorKey) => `books/author/${authorKey}`,
         }),
 
         getWatchlist: builder.query<PaginatedResult<Book>, number>({

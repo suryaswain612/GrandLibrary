@@ -23,7 +23,7 @@ export function BookCard({ book, index }: BookCardProps) {
                 <Link to={`/book/${book.id}`}>
                     <Book3D
                         coverUrl={book.coverUrl}
-                        onClick={() => (window.location.href = `/story/${book.id}`)}
+                        onClick={() => (window.location.href = `/book/${book.id}`)}
                     />
                 </Link>
                 <div className="absolute top-2 right-2">

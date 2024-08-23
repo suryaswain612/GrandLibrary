@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { MainLayout } from '@/components/layout/MainLayout';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import BookReader from '@/pages/BookReader';
 
 const Home = lazy(() => import('../pages/Home'));
 const Login = lazy(() => import("../pages/Login"));
@@ -21,7 +22,16 @@ const routes: RouteObject[] = [
             <Home />
           </Suspense>
         ),
-      }],
+      },
+      {
+        path: '/book/:id',
+        element: (
+          <Suspense fallback={<LoadingSpinner />}>
+            <BookReader />
+          </Suspense>
+        ),
+      },
+    ],
   },
   {
     path: "/",
