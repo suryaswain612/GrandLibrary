@@ -92,3 +92,35 @@ export interface BooksState {
     isLoading: boolean;
     error: string | null;
 }
+
+export interface BookPage {
+    type: 'title' | 'author' | 'contents' | 'text';
+    content: {
+        title?: string;
+        author?: string;
+        year?: string | null;
+        chapters?: { title: string; page: number }[];
+        text?: string | null;
+        pageNumber?: number;
+
+        name?: string;
+        birthDate?: string | null;
+        deathDate?: string | null;
+        bio?: string | null;
+        photoUrl?: string | null;
+    };
+}
+
+export interface TitlePageContent {
+    title?: string;
+    author?: string;
+    year?: string;
+    languages?: string[];
+    places?: string[];
+    ratingsAverage?: number;
+    ratingsCount?: number;
+    numberOfPages?: number;
+    subjects?: string[];
+    timePeriods?: string[];
+    isEbookAvailable?: boolean;
+}
