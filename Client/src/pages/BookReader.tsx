@@ -1,12 +1,19 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useGetBookByIdQuery } from '../features/books/booksApi';
 import { LikeButton } from '../components/common/LikeButton';
 import { WatchlistButton } from '../components/common/WatchlistButton';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { ErrorState } from '../components/books/ErrorState';
+import { cn } from '../lib/utils';
+import { BookPage } from '@/types/bookTypes';
 
 export default function BookReader() {
     const { id } = useParams<{ id: string }>();
+    const [currentPage, setCurrentPage] = useState(0);
+    const [isFlipping, setIsFlipping] = useState(false);
+    const [pages, setPages] = useState<BookPage[]>([]);
 
     const {
         data: book,
@@ -14,6 +21,38 @@ export default function BookReader() {
         error: bookError,
         refetch: refetchBook
     } = useGetBookByIdQuery(id!);
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'ArrowLeft') {
+                previousPage();
+            } else if (e.key === 'ArrowRight') {
+                nextPage();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [currentPage, isFlipping]);
+
+    const nextPage = () => {
+        if (currentPage < pages.length - 1 && !isFlipping) {
+            setIsFlipping(true);
+            setTimeout(() => {
+                setCurrentPage(prev => prev + 1);
+                setIsFlipping(false);
+            }, 900);
+        }
+    };
+
+    const previousPage = () => {
+        if (currentPage > 0 && !isFlipping) {
+            setIsFlipping(true);
+            setTimeout(() => {
+                setCurrentPage(prev => prev - 1);
+                setIsFlipping(false);
+            }, 900);
+        }
+    };
 
     if (isLoadingBook) {
         return (
@@ -32,7 +71,7 @@ export default function BookReader() {
         );
     }
 
-    if (!book) {
+    if (!book || pages.length === 0) {
         return (
             <ErrorState message="Book not found" />
         );
@@ -57,6 +96,36 @@ export default function BookReader() {
                             className="bg-library-paper/90 dark:bg-library-dark-paper/90"
                         />
                     </div>
+                </div>
+
+                <div className="absolute left-0 right-0 bottom-[-80px] flex justify-center items-center gap-8">
+                    <button
+                        onClick={previousPage}
+                        disabled={currentPage === 0 || isFlipping}
+                        className={cn(
+                            "p-4 bg-library-primary dark:bg-library-dark-primary text-white rounded-full",
+                            "hover:bg-library-secondary dark:hover:bg-library-dark-secondary",
+                            "transition-colors shadow-lg",
+                            "disabled:opacity-50 disabled:cursor-not-allowed"
+                        )}
+                    >
+                        <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <span className="font-serif text-base text-library-text-primary dark:text-library-dark-text-primary bg-library-paper/90 dark:bg-library-dark-paper/90 px-6 py-3 rounded-full shadow-lg">
+                        Page {currentPage + 1} of {pages.length}
+                    </span>
+                    <button
+                        onClick={nextPage}
+                        disabled={currentPage === pages.length - 1 || isFlipping}
+                        className={cn(
+                            "p-4 bg-library-primary dark:bg-library-dark-primary text-white rounded-full",
+                            "hover:bg-library-secondary dark:hover:bg-library-dark-secondary",
+                            "transition-colors shadow-lg",
+                            "disabled:opacity-50 disabled:cursor-not-allowed"
+                        )}
+                    >
+                        <ChevronRight className="w-6 h-6" />
+                    </button>
                 </div>
             </div>
         </div>
