@@ -128,6 +128,42 @@ export function PageContent({ page, className }: PageContentProps) {
                 </div>
             );
 
+        case 'author':
+            return (
+                <div className={cn("p-8 h-full relative overflow-y-auto", className)}>
+                    <h2 className="font-serif text-2xl font-bold text-library-text-primary dark:text-library-dark-text-primary mb-6">
+                        About the Author
+                    </h2>
+                    <div className="flex gap-6">
+                        {page.content.photoUrl && (
+                            <img
+                                src={page.content.photoUrl}
+                                alt={page.content.name}
+                                className="w-48 h-48 object-cover rounded-lg shadow-md"
+                            />
+                        )}
+                        <div className="flex-1">
+                            <h3 className="font-serif text-xl mb-2 text-library-text-primary dark:text-library-dark-text-primary">
+                                {page.content.name}
+                            </h3>
+                            {(page.content.birthDate || page.content.deathDate) && (
+                                <p className="text-sm text-library-text-secondary dark:text-library-dark-text-secondary mb-4">
+                                    {page.content.birthDate && `Born: ${page.content.birthDate}`}
+                                    {page.content.birthDate && page.content.deathDate && ' | '}
+                                    {page.content.deathDate && `Died: ${page.content.deathDate}`}
+                                </p>
+                            )}
+                            {page.content.bio && (
+                                <div className="prose prose-sm max-w-none text-library-text-primary dark:text-library-dark-text-primary">
+                                    {page.content.bio.split('\n\n').map((paragraph, index) => (
+                                        <p key={index} className="mb-4">{paragraph}</p>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
 
         default:
             return null;
