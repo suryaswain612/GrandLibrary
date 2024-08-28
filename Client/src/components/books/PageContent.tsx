@@ -165,6 +165,31 @@ export function PageContent({ page, className }: PageContentProps) {
                 </div>
             );
 
+        case 'contents':
+            return (
+                <div className={cn("p-8 h-full relative", className)}>
+                    <h2 className="font-serif text-2xl uppercase tracking-wide mb-12 text-library-text-primary dark:text-library-dark-text-primary">
+                        Contents
+                    </h2>
+                    <table className="w-full">
+                        <tbody className="font-serif text-base">
+                            {page.content.chapters?.map((chapter, index) => (
+                                <tr key={index} className="border-b border-library-wood/20 dark:border-library-dark-wood/20">
+                                    <td className="py-4 text-library-text-primary dark:text-library-dark-text-primary">
+                                        {chapter.title}
+                                    </td>
+                                    <td className="py-4 text-right text-library-text-muted dark:text-library-dark-text-muted">
+                                        {chapter.page}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+
+
+
         default:
             return null;
     }
