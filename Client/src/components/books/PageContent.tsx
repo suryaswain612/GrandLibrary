@@ -188,7 +188,21 @@ export function PageContent({ page, className }: PageContentProps) {
                 </div>
             );
 
-
+        case 'text':
+            return (
+                <div className={cn("p-12 h-full relative", className)}>
+                    <div className="prose prose-lg max-h-[400px] overflow-y-auto">
+                        {page.content.text?.split('\n\n').map((paragraph, index) => (
+                            <p key={index} className="font-serif text-base text-justify mb-6 text-library-text-primary dark:text-library-dark-text-primary">
+                                {paragraph}
+                            </p>
+                        ))}
+                    </div>
+                    <div className="absolute bottom-4 w-[calc(100%-96px)] text-center font-serif text-sm text-library-text-muted dark:text-library-dark-text-muted">
+                        Page {page.content.pageNumber}
+                    </div>
+                </div>
+            );
 
         default:
             return null;
