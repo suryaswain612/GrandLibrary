@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useGetBookByIdQuery } from '../features/books/booksApi';
+import { useGetBookByIdQuery, useGetAuthorDetailsQuery } from '../features/books/booksApi';
+import { createBookPages } from '../lib/bookUtils';
+import { PageContent } from '../components/books/PageContent';
 import { LikeButton } from '../components/common/LikeButton';
 import { WatchlistButton } from '../components/common/WatchlistButton';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -22,6 +25,14 @@ export default function BookReader() {
         refetch: refetchBook
     } = useGetBookByIdQuery(id!);
 
+    const {
+        data: authorDetails,
+        isLoading: isLoadingAuthor
+    } = useGetAuthorDetailsQuery(
+        book?.authors?.[0]?.key?.replace('/authors/', '') ?? '',
+        { skip: !book?.authors?.[0]?.key }
+    );
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'ArrowLeft') {
@@ -33,6 +44,13 @@ export default function BookReader() {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [currentPage, isFlipping]);
+
+    useEffect(() => {
+        if (book) {
+            const bookPages = createBookPages(book, authorDetails);
+            setPages(bookPages);
+        }
+    }, [book, authorDetails]);
 
     const nextPage = () => {
         if (currentPage < pages.length - 1 && !isFlipping) {
@@ -54,7 +72,7 @@ export default function BookReader() {
         }
     };
 
-    if (isLoadingBook) {
+    if (isLoadingBook || isLoadingAuthor) {
         return (
             <div className="min-h-screen bg-library-background dark:bg-library-dark-background flex items-center justify-center">
                 <LoadingSpinner size="large" variant="alternative" showText />
@@ -95,6 +113,28 @@ export default function BookReader() {
                             size="md"
                             className="bg-library-paper/90 dark:bg-library-dark-paper/90"
                         />
+                    </div>
+
+                    <div className="w-full h-full flex relative" style={{ perspective: '1200px' }}>
+                        <motion.div
+                            className="absolute w-full h-full"
+                            style={{
+                                transformOrigin: 'left center',
+                                transformStyle: 'preserve-3d',
+                                backfaceVisibility: 'hidden'
+                            }}
+                            animate={{
+                                rotateY: isFlipping ? -180 : 0
+                            }}
+                            transition={{
+                                duration: 0.9,
+                                ease: [0.645, 0.045, 0.355, 1]
+                            }}
+                        >
+                            <div className="absolute w-full h-full backface-hidden bg-gradient-to-r from-library-wood/10 dark:from-library-dark-wood/10 to-transparent to-[18%]">
+                                <PageContent page={pages[currentPage]} />
+                            </div>
+                        </motion.div>
                     </div>
                 </div>
 
