@@ -4,6 +4,13 @@ export function getAuthorPhotoUrl(photoId: number, size: 'S' | 'M' | 'L' = 'L') 
     return `https://covers.openlibrary.org/b/id/${photoId}-${size}.jpg`;
 }
 
+function getAuthorBio(bio: string | { type: string; value: string } | null): string | null {
+    if (!bio) return null;
+    if (typeof bio === 'string') return bio;
+    if (typeof bio === 'object' && 'value' in bio) return bio.value;
+    return null;
+}
+
 export function createBookPages(book: BookDetails, authorDetails: AuthorDetails | undefined): BookPage[] {
     const pages: BookPage[] = [
         {
@@ -31,7 +38,7 @@ export function createBookPages(book: BookDetails, authorDetails: AuthorDetails 
                 name: authorDetails.name,
                 birthDate: authorDetails.birth_date,
                 deathDate: authorDetails.death_date,
-                bio: authorDetails.bio,
+                bio: getAuthorBio(authorDetails.bio),
                 photoUrl: authorDetails.photos?.[0]
                     ? getAuthorPhotoUrl(authorDetails.photos[0])
                     : null

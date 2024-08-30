@@ -1,6 +1,14 @@
 import { motion } from 'framer-motion';
 import { Hero } from '../components/home/Hero';
-import { FeaturedBooks } from '@/components/books/FeaturedBooks';
+import { BookSection } from './BookSection';
+
+function SectionDivider() {
+  return (
+    <div className="w-full max-w-7xl mx-auto px-6">
+      <div className="border-t border-library-wood/10 dark:border-library-dark-wood/10" />
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -10,7 +18,10 @@ export default function Home() {
       transition={{ duration: 0.3 }}
     >
       <Hero />
-      <FeaturedBooks />
+      <BookSection title="Featured Books" query="featured" />
+      <SectionDivider />
+      <BookSection title="Recommended Books" query="recommended" />
     </motion.div>
   );
 }
+

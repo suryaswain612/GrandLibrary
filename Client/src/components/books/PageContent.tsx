@@ -155,7 +155,7 @@ export function PageContent({ page, className }: PageContentProps) {
                             )}
                             {page.content.bio && (
                                 <div className="prose prose-sm max-w-none text-library-text-primary dark:text-library-dark-text-primary">
-                                    {page.content.bio.split('\n\n').map((paragraph, index) => (
+                                    {page?.content?.bio?.split('\n\n').map((paragraph, index) => (
                                         <p key={index} className="mb-4">{paragraph}</p>
                                     ))}
                                 </div>
