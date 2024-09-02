@@ -1,6 +1,6 @@
-import { BookCard } from '../components/books/BookCard';
-import LoadingSpinner from '../components/common/LoadingSpinner';
-import { useGetAllBooksQuery } from '../features/books/booksApi';
+import { BookCard } from './BookCard';
+import LoadingSpinner from '../common/LoadingSpinner';
+import { useGetAllBooksQuery } from '../../features/books/booksApi';
 
 interface BookSectionProps {
     title: string;

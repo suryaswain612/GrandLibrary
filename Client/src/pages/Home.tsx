@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Hero } from '../components/home/Hero';
-import { BookSection } from './BookSection';
+import { BookSection } from '../components/books/BookSection';
 
 function SectionDivider() {
   return (
