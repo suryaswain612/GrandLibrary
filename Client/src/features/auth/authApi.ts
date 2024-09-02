@@ -27,10 +27,7 @@ export const authApi = createApi({
                 body: { email },
             }),
         }),
-        refresh: builder.mutation<
-            AuthResponse,
-            { email: string; refreshToken: string }
-        >({
+        refresh: builder.mutation<AuthResponse, { email: string; refreshToken: string }>({
             query: (refreshData) => ({
                 url: 'identity/refresh',
                 method: 'POST',
