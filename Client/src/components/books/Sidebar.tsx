@@ -10,6 +10,7 @@ interface SidebarProps {
         minRating?: number;
     };
     subjects: string[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onFilterChange: (filters: any) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
