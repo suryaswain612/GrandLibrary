@@ -37,25 +37,25 @@
         {
             try
             {
-                var cacheKey = $"search:{query}:{sort}:{page}:{userId}";
-                var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
+                //var cacheKey = $"search:{query}:{sort}:{page}:{userId}";
+                //var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
-                if (cachedResult != null)
-                {
-                    if (!string.IsNullOrEmpty(userId))
-                    {
-                        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                            cachedResult.Data,
-                            userId,
-                            cancellationToken);
+                //if (cachedResult != null)
+                //{
+                //    if (!string.IsNullOrEmpty(userId))
+                //    {
+                //        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                //            cachedResult.Data,
+                //            userId,
+                //            cancellationToken);
 
-                        if (enrichedBooks.Success)
-                        {
-                            cachedResult.Data = enrichedBooks.Data;
-                        }
-                    }
-                    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
-                }
+                //        if (enrichedBooks.Success)
+                //        {
+                //            cachedResult.Data = enrichedBooks.Data;
+                //        }
+                //    }
+                //    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
+                //}
 
                 var openLibraryResult = await _openLibraryService.SearchAsync(
                     query, sort, page, cancellationToken);
@@ -78,7 +78,7 @@
                     }
                 }
 
-                await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
+                //await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
 
                 return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(openLibraryResult.Data);
             }
@@ -96,25 +96,25 @@
         {
             try
             {
-                var cacheKey = $"bookDetails:{bookId}:{userId}";
-                var cachedDetails = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
+                //var cacheKey = $"bookDetails:{bookId}:{userId}";
+                //var cachedDetails = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
 
-                if (cachedDetails != null)
-                {
-                    if (!string.IsNullOrEmpty(userId))
-                    {
-                        var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
-                            cachedDetails.Adapt<OpenLibraryBookDto>(),
-                            userId,
-                            cancellationToken);
+                //if (cachedDetails != null)
+                //{
+                //    if (!string.IsNullOrEmpty(userId))
+                //    {
+                //        var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
+                //            cachedDetails.Adapt<OpenLibraryBookDto>(),
+                //            userId,
+                //            cancellationToken);
 
-                        if (enrichedBook.Success)
-                        {
-                            cachedDetails.UserInteraction = enrichedBook.Data.UserInteraction;
-                        }
-                    }
-                    return Result<BookDetailsDto>.SuccessResult(cachedDetails);
-                }
+                //        if (enrichedBook.Success)
+                //        {
+                //            cachedDetails.UserInteraction = enrichedBook.Data.UserInteraction;
+                //        }
+                //    }
+                //    return Result<BookDetailsDto>.SuccessResult(cachedDetails);
+                //}
 
                 var bookDetails = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
                 if (!bookDetails.Success)
@@ -153,7 +153,7 @@
                     }
                 }
 
-                await _cacheService.SetAsync("books", cacheKey, detailedBook, TimeSpan.FromDays(1));
+                //await _cacheService.SetAsync("books", cacheKey, detailedBook, TimeSpan.FromDays(1));
 
                 return Result<BookDetailsDto>.SuccessResult(detailedBook);
             }
@@ -172,25 +172,25 @@
         {
             try
             {
-                var cacheKey = $"genre:{genre}:{page}:{userId}";
-                var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
+                //var cacheKey = $"genre:{genre}:{page}:{userId}";
+                //var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
-                if (cachedResult != null)
-                {
-                    if (!string.IsNullOrEmpty(userId))
-                    {
-                        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                            cachedResult.Data,
-                            userId,
-                            cancellationToken);
+                //if (cachedResult != null)
+                //{
+                //    if (!string.IsNullOrEmpty(userId))
+                //    {
+                //        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
+                //            cachedResult.Data,
+                //            userId,
+                //            cancellationToken);
 
-                        if (enrichedBooks.Success)
-                        {
-                            cachedResult.Data = enrichedBooks.Data;
-                        }
-                    }
-                    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
-                }
+                //        if (enrichedBooks.Success)
+                //        {
+                //            cachedResult.Data = enrichedBooks.Data;
+                //        }
+                //    }
+                //    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
+                //}
 
                 var openLibraryResult = await _openLibraryService.SearchBooksByGenreAsync(
                     genre, null, page, cancellationToken);
@@ -213,7 +213,7 @@
                     }
                 }
 
-                await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
+                //await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
 
                 return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(openLibraryResult.Data);
             }

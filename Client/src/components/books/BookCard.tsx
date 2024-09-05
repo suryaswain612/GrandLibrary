@@ -5,13 +5,14 @@ import type { Book } from '../../types/bookTypes';
 import { Book3D } from './Book3D';
 import { LikeButton } from '../common/LikeButton';
 import { WatchlistButton } from '../common/WatchlistButton';
+import React from 'react';
 
 interface BookCardProps {
     book: Book;
     index: number;
 }
 
-export function BookCard({ book, index }: BookCardProps) {
+function BookCardComponent({ book, index }: BookCardProps) {
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -28,8 +29,9 @@ export function BookCard({ book, index }: BookCardProps) {
                 </Link>
                 <div className="absolute top-2 right-2">
                     <LikeButton
+                        key={`like-${book.id}-${book.userInteraction?.isLiked}`}
                         bookId={book.id}
-                        isLiked={book.userInteraction?.isLiked}
+                        isLiked={book.userInteraction?.isLiked ?? false}
                     />
                 </div>
             </div>
@@ -58,10 +60,13 @@ export function BookCard({ book, index }: BookCardProps) {
                 </div>
 
                 <WatchlistButton
+                    key={`watchlist-${book.id}-${book.userInteraction?.isWatchlisted}`}
                     bookId={book.id}
-                    isWatchlisted={book.userInteraction?.isWatchlisted}
+                    isWatchlisted={book.userInteraction?.isWatchlisted ?? false}
                 />
             </div>
         </motion.div>
     );
 }
+
+export const BookCard = React.memo(BookCardComponent);

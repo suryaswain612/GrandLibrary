@@ -1,27 +1,60 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
+import { retry } from '@reduxjs/toolkit/query/react';
 import { PaginatedResult, Book, BookDetails, AuthorDetails, UserBookInteraction } from '../../types/bookTypes';
-import { baseQueryWithReauth } from "../auth/baseQueryWithReauth"
+import { baseQueryWithReauth } from "../auth/baseQueryWithReauth";
+
+interface GetBooksParams {
+    page?: number;
+    query?: string;
+    filters?: {
+        subject?: string;
+        minRating?: number;
+    };
+}
 
 export const booksApi = createApi({
     reducerPath: 'booksApi',
-    baseQuery: baseQueryWithReauth,
-    tagTypes: ['Books', 'BookDetails', 'Watchlist', 'LikedBooks'],
+    baseQuery: retry(baseQueryWithReauth, {
+        maxRetries: 3,
+        backoff: async (attempt) => {
+            const delay = Math.min(1000 * Math.pow(2, attempt), 30000);
+            await new Promise(resolve => setTimeout(resolve, delay));
+        },
+    }),
+    tagTypes: ['Books', 'BookDetails', 'BooksByGenre', 'BooksByAuthor', 'Watchlist', 'LikedBooks'],
     endpoints: (builder) => ({
-        getAllBooks: builder.query<PaginatedResult<Book>, { page?: number, query?: string }>({
-            query: ({ page = 1, query = '' }) => ({
-                url: 'books/search',
-                params: { page, query }
-            }),
-            providesTags: ['Books']
+        getAllBooks: builder.query<PaginatedResult<Book>, GetBooksParams>({
+            query: ({ page = 1, query = '', filters = {} }) => {
+                const params = new URLSearchParams();
+                params.append('page', page.toString());
+                if (query) params.append('query', query);
+                if (filters.subject) params.append('subject', filters.subject);
+                if (filters.minRating) params.append('minRating', filters.minRating.toString());
+
+                return {
+                    url: 'books/search',
+                    params
+                };
+            },
+            keepUnusedDataFor: 300,
+            providesTags: (result) =>
+                result
+                    ? [
+                        ...result.data.map(({ id }) => ({ type: 'Books' as const, id })),
+                        { type: 'Books', id: 'LIST' }
+                    ]
+                    : [{ type: 'Books', id: 'LIST' }]
         }),
 
         getBookById: builder.query<BookDetails, string>({
             query: (id) => `books/${id}`,
+            keepUnusedDataFor: 300,
             providesTags: (_result, _error, id) => [{ type: 'BookDetails', id }]
         }),
 
         getAuthorDetails: builder.query<AuthorDetails, string>({
             query: (authorKey) => `books/author/${authorKey}`,
+            keepUnusedDataFor: 600
         }),
 
         getWatchlist: builder.query<PaginatedResult<Book>, number>({
@@ -29,6 +62,7 @@ export const booksApi = createApi({
                 url: 'books/watchlist',
                 params: { page }
             }),
+            keepUnusedDataFor: 300,
             providesTags: ['Watchlist']
         }),
 
@@ -37,43 +71,26 @@ export const booksApi = createApi({
                 url: 'books/liked',
                 params: { page }
             }),
+            keepUnusedDataFor: 300,
             providesTags: ['LikedBooks']
         }),
 
-        likeBook: builder.mutation<UserBookInteraction, string>({
-            query: (bookId) => ({
+        updateBookLike: builder.mutation<UserBookInteraction, { bookId: string; like: boolean }>({
+            query: ({ bookId, like }) => ({
                 url: `books/${bookId}/like`,
-                method: 'POST'
-            }),
-            invalidatesTags: (_result, _error, bookId) => [
-                { type: 'BookDetails', id: bookId },
-                'LikedBooks',
-                'Books'
-            ]
-        }),
-
-        addToWatchlist: builder.mutation<UserBookInteraction, string>({
-            query: (bookId) => ({
-                url: `books/${bookId}/watchlist`,
-                method: 'POST'
-            }),
-            invalidatesTags: (_result, _error, bookId) => [
-                { type: 'BookDetails', id: bookId },
-                'Watchlist',
-                'Books'
-            ]
-        }),
-
-        rateBook: builder.mutation<UserBookInteraction, { bookId: string; rating: number }>({
-            query: ({ bookId, rating }) => ({
-                url: `books/${bookId}/rate`,
                 method: 'POST',
-                body: { rating }
+                body: { like }
             }),
-            invalidatesTags: (_result, _error, { bookId }) => [
-                { type: 'BookDetails', id: bookId },
-                'Books'
-            ]
+            invalidatesTags: ['LikedBooks', 'BookDetails']
+        }),
+
+        updateBookWatchlist: builder.mutation<UserBookInteraction, { bookId: string; watchlist: boolean }>({
+            query: ({ bookId, watchlist }) => ({
+                url: `books/${bookId}/watchlist`,
+                method: 'POST',
+                body: { watchlist }
+            }),
+            invalidatesTags: ['Watchlist', 'BookDetails']
         })
     })
 });
@@ -84,7 +101,6 @@ export const {
     useGetAuthorDetailsQuery,
     useGetWatchlistQuery,
     useGetLikedBooksQuery,
-    useLikeBookMutation,
-    useAddToWatchlistMutation,
-    useRateBookMutation
+    useUpdateBookLikeMutation,
+    useUpdateBookWatchlistMutation
 } = booksApi;

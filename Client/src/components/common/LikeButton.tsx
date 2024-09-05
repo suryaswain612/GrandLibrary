@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { memo, useState } from 'react';
 import { Heart } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useUpdateBookLikeMutation } from '../../features/books/booksApi';
 import { toast } from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { selectIsAuthenticated } from '../../features/auth/authSlice';
-import { useLikeBookMutation } from '../../features/books/booksApi';
 import { cn } from '../../lib/utils';
 
 interface LikeButtonProps {
@@ -14,36 +13,48 @@ interface LikeButtonProps {
     size?: 'sm' | 'md' | 'lg';
 }
 
-export function LikeButton({
+export const LikeButton = memo(function LikeButton({
     bookId,
     isLiked = false,
     className,
     size = 'md',
 }: LikeButtonProps) {
-    const navigate = useNavigate();
     const isAuthenticated = useSelector(selectIsAuthenticated);
-    const [likeBook, { isLoading }] = useLikeBookMutation();
+    const [optimisticLiked, setOptimisticLiked] = useState(isLiked);
+    const [updateBookLike, { isLoading }] = useUpdateBookLikeMutation();
 
-    const handleLike = async (e: React.MouseEvent) => {
+    const handleLike = React.useCallback(async (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
 
         if (!isAuthenticated) {
             toast.error('Please log in to like books');
-            navigate('/login', { state: { from: window.location.pathname } });
             return;
         }
 
+        if (isLoading) return;
+
+        setOptimisticLiked(!optimisticLiked);
+
         try {
-            await likeBook(bookId).unwrap();
+            await updateBookLike({
+                bookId,
+                like: !optimisticLiked
+            }).unwrap();
+
             toast.success(
-                isLiked ? 'Book removed from likes' : 'Book added to likes'
+                optimisticLiked ? 'Book removed from likes' : 'Book added to likes'
             );
         } catch (error) {
+            setOptimisticLiked(optimisticLiked);
             toast.error('Failed to update book like status');
             console.error('Like error:', error);
         }
-    };
+    }, [bookId, isAuthenticated, isLoading, updateBookLike, optimisticLiked]);
+
+    React.useEffect(() => {
+        setOptimisticLiked(isLiked);
+    }, [isLiked]);
 
     const sizeClasses = {
         sm: 'w-4 h-4',
@@ -56,14 +67,21 @@ export function LikeButton({
             onClick={handleLike}
             disabled={isLoading}
             className={cn(
-                'absolute top-2 right-2 p-2 bg-white/90 rounded-full hover:bg-white transition-colors duration-200 text-gray-600 hover:text-red-500 shadow-md',
-                isLiked && 'text-red-500',
-                isLoading && 'opacity-50 cursor-not-allowed',
+                "absolute top-2 right-2 p-2 rounded-full transition-all duration-200 shadow-md",
+                "bg-white/90 dark:bg-library-dark-paper/90 hover:bg-white dark:hover:bg-library-dark-paper",
+                "text-gray-600 dark:text-gray-400",
+                optimisticLiked && "text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-500",
                 className
             )}
-            title={isLiked ? 'Remove from likes' : 'Add to likes'}
+            aria-label={optimisticLiked ? 'Remove from likes' : 'Add to likes'}
         >
-            <Heart className={cn(sizeClasses[size], isLiked && 'fill-current')} />
+            <Heart
+                className={cn(
+                    sizeClasses[size],
+                    "transition-transform duration-200",
+                    optimisticLiked && "fill-current scale-110"
+                )}
+            />
         </button>
     );
-}
+});

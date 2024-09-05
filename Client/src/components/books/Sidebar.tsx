@@ -2,16 +2,17 @@
 import { SearchInput } from './SearchInput';
 import { FilterSection } from './FilterSection';
 
+interface Filters {
+    subject?: string;
+    minRating?: number;
+}
+
 interface SidebarProps {
     search: string;
     onSearchChange: (value: string) => void;
-    filters: {
-        subject?: string;
-        minRating?: number;
-    };
+    filters: Filters;
     subjects: string[];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onFilterChange: (filters: any) => void;
+    onFilterChange: (filters: Filters) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
 }

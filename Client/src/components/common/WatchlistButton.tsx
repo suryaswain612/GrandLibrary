@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { selectIsAuthenticated } from '../../features/auth/authSlice';
-import { useAddToWatchlistMutation } from '../../features/books/booksApi';
+import { useUpdateBookWatchlistMutation } from '../../features/books/booksApi';
 import { cn } from '../../lib/utils';
 
 interface WatchlistButtonProps {
@@ -15,7 +15,7 @@ interface WatchlistButtonProps {
     size?: 'sm' | 'md' | 'lg';
 }
 
-export function WatchlistButton({
+function WatchlistButtonComponent({
     bookId,
     isWatchlisted = false,
     className,
@@ -24,51 +24,67 @@ export function WatchlistButton({
 }: WatchlistButtonProps) {
     const navigate = useNavigate();
     const isAuthenticated = useSelector(selectIsAuthenticated);
-    const [addToWatchlist, { isLoading }] = useAddToWatchlistMutation();
+    const [updateBookWatchlist] = useUpdateBookWatchlistMutation();
+    const [optimisticWatchlisted, setOptimisticWatchlisted] = useState(isWatchlisted);
 
-    const handleWatchlist = async (e: React.MouseEvent) => {
+    const handleWatchlist = useCallback(async (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
 
         if (!isAuthenticated) {
-            toast.error('Please log in to manage your watchlist');
+            toast.error('Please log in to add books to your watchlist');
             navigate('/login', { state: { from: window.location.pathname } });
             return;
         }
 
+        setOptimisticWatchlisted(!optimisticWatchlisted);
+
         try {
-            await addToWatchlist(bookId).unwrap();
+            await updateBookWatchlist({
+                bookId,
+                watchlist: !optimisticWatchlisted
+            }).unwrap();
+
             toast.success(
-                isWatchlisted ? 'Removed from watchlist' : 'Added to watchlist'
+                optimisticWatchlisted
+                    ? 'Book removed from watchlist'
+                    : 'Book added to watchlist'
             );
         } catch (error) {
+            setOptimisticWatchlisted(optimisticWatchlisted);
             toast.error('Failed to update watchlist');
             console.error('Watchlist error:', error);
         }
-    };
+    }, [bookId, isAuthenticated, navigate, optimisticWatchlisted, updateBookWatchlist]);
+
+    React.useEffect(() => {
+        setOptimisticWatchlisted(isWatchlisted);
+    }, [isWatchlisted]);
 
     const sizeClasses = {
         sm: 'w-4 h-4',
         md: 'w-5 h-5',
-        lg: 'w-6 h-6',
+        lg: 'w-6 h-6'
     };
 
     if (variant === 'icon') {
         return (
             <button
                 onClick={handleWatchlist}
-                disabled={isLoading}
                 className={cn(
-                    'p-2 bg-white/90 rounded-full hover:bg-white transition-colors duration-200',
-                    'text-gray-600 hover:bg-library-primary/20 dark:hover:bg-library-dark-primary/20 shadow-md',
-                    isWatchlisted && 'text-library-primary dark:text-library-dark-primary',
-                    isLoading && 'opacity-50 cursor-not-allowed',
+                    "p-2 rounded-full transition-all duration-200",
+                    "text-gray-600 dark:text-gray-400",
+                    optimisticWatchlisted && "text-library-primary dark:text-library-dark-primary",
                     className
                 )}
-                title={isWatchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
+                aria-label={optimisticWatchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
             >
                 <Bookmark
-                    className={cn(sizeClasses[size], isWatchlisted && 'fill-current')}
+                    className={cn(
+                        sizeClasses[size],
+                        "transition-transform duration-200",
+                        optimisticWatchlisted && "fill-current"
+                    )}
                 />
             </button>
         );
@@ -77,21 +93,38 @@ export function WatchlistButton({
     return (
         <button
             onClick={handleWatchlist}
-            disabled={isLoading}
             className={cn(
-                'w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-md',
-                'bg-library-primary/10 dark:bg-library-dark-primary/10',
-                'text-library-primary dark:text-library-dark-primary',
-                'hover:bg-library-primary/20 dark:hover:bg-library-dark-primary/20',
-                'transition-colors',
-                isLoading && 'opacity-50 cursor-not-allowed',
+                'group relative inline-flex items-center justify-center p-2 rounded-full',
+                'hover:bg-library-primary/10 dark:hover:bg-library-dark-primary/10',
+                'transition-colors duration-200 ease-in-out',
+                'disabled:opacity-50 disabled:cursor-not-allowed',
                 className
             )}
+            title={optimisticWatchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
         >
-            <Bookmark className={sizeClasses[size]} />
-            <span className="text-sm">
-                {isWatchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
-            </span>
+            <Bookmark
+                className={cn(
+                    sizeClasses[size],
+                    'transition-colors duration-200 ease-in-out',
+                    optimisticWatchlisted
+                        ? 'fill-library-primary stroke-library-primary dark:fill-library-dark-primary dark:stroke-library-dark-primary'
+                        : 'stroke-library-text-primary dark:stroke-library-dark-text-primary group-hover:stroke-library-primary dark:group-hover:stroke-library-dark-primary'
+                )}
+            />
+            {variant === 'full' && (
+                <span
+                    className={cn(
+                        'ml-2 text-sm font-medium',
+                        optimisticWatchlisted
+                            ? 'text-library-primary dark:text-library-dark-primary'
+                            : 'text-library-text-primary dark:text-library-dark-text-primary group-hover:text-library-primary dark:group-hover:text-library-dark-primary'
+                    )}
+                >
+                    {optimisticWatchlisted ? 'Watchlisted' : 'Add to Watchlist'}
+                </span>
+            )}
         </button>
     );
 }
+
+export const WatchlistButton = React.memo(WatchlistButtonComponent);

@@ -1,19 +1,31 @@
+import { BrowserRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './store';
 import { Toaster } from 'react-hot-toast';
-import { Provider } from 'react-redux'
-import { RouterProvider } from 'react-router-dom'
-import { store } from './store'
-import { router } from './routes'
-import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { useEffect } from 'react';
+import { initializeTheme } from './lib/theme';
+import AppRoutes from './routes';
 
 function App() {
+  useEffect(() => {
+    initializeTheme();
+  }, []);
+
   return (
     <Provider store={store}>
-      <ErrorBoundary>
-        <div className="min-h-screen bg-library-background dark:bg-library-dark-background transition-colors">
-          <RouterProvider router={router} />
-          <Toaster position="top-center" />
-        </div>
-      </ErrorBoundary>
+      <PersistGate loading={null} persistor={persistor}>
+        <BrowserRouter>
+          <AppRoutes />
+          <Toaster 
+            position="bottom-right"
+            toastOptions={{
+              className: 'dark:bg-library-dark-paper dark:text-library-dark-text-primary',
+              duration: 3000,
+            }}
+          />
+        </BrowserRouter>
+      </PersistGate>
     </Provider>
   );
 }

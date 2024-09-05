@@ -1,77 +1,78 @@
-import { createBrowserRouter, RouteObject } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from "react";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { MainLayout } from '@/components/layout/MainLayout';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
-const Home = lazy(() => import('../pages/Home'));
-const Login = lazy(() => import("../pages/Login"));
-const Register = lazy(() => import("../pages/Register"));
-const NotFound = lazy(() => import("../pages/NotFound"));
+const Home = lazy(() => import('@/pages/Home'));
+const Login = lazy(() => import("@/pages/Login"));
+const Register = lazy(() => import("@/pages/Register"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 const BookReader = lazy(() => import('@/pages/BookReader'));
 const Browse = lazy(() => import('@/pages/Browse'));
 
-const routes: RouteObject[] = [
-  {
-    path: '/',
-    element: <MainLayout />,
-    children: [
-      {
-        path: '/',
-        element: (
-          <Suspense fallback={<LoadingSpinner fullScreen />}>
-            <Home />
-          </Suspense>
-        ),
-      },
-      {
-        path: '/browse',
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Browse />
-          </Suspense>
-        ),
-      },
-      {
-        path: '/book/:id',
-        element: (
-          <Suspense fallback={<LoadingSpinner />}>
-            <BookReader />
-          </Suspense>
-        ),
-      },
-    ],
-  },
-  {
-    path: "/",
-    element: <AuthLayout />,
-    children: [
-      {
-        path: "login",
-        element: (
-          <Suspense fallback={<LoadingSpinner fullScreen />}>
-            <Login />
-          </Suspense>
-        )
-      },
-      {
-        path: "register",
-        element: (
-          <Suspense fallback={<LoadingSpinner fullScreen />}>
-            <Register />
-          </Suspense>
-        )
-      },
-    ],
-  },
-  {
-    path: "*",
-    element: (
-      <Suspense fallback={<LoadingSpinner fullScreen />}>
-        <NotFound />
-      </Suspense>
-    )
-  },
-];
+export default function AppRoutes() {
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen bg-library-background dark:bg-library-dark-background transition-colors">
+        <Routes>
+          <Route path="/" element={<MainLayout />}>
+            <Route
+              index
+              element={
+                <Suspense fallback={<LoadingSpinner fullScreen />}>
+                  <Home />
+                </Suspense>
+              }
+            />
+            <Route
+              path="browse"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Browse />
+                </Suspense>
+              }
+            />
+            <Route
+              path="book/:id"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <BookReader />
+                </Suspense>
+              }
+            />
+          </Route>
 
-export const router = createBrowserRouter(routes);
+          <Route path="/" element={<AuthLayout />}>
+            <Route
+              path="login"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Login />
+                </Suspense>
+              }
+            />
+            <Route
+              path="register"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Register />
+                </Suspense>
+              }
+            />
+          </Route>
+
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={<LoadingSpinner />}>
+                <NotFound />
+              </Suspense>
+            }
+          />
+        </Routes>
+      </div>
+    </ErrorBoundary>
+  );
+}

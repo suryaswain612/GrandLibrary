@@ -10,7 +10,7 @@ interface Filters {
 }
 
 export default function Browse() {
-    const [filters, setFilters] = useState<Filters>({});
+    const [filters, setFilters] = useState<Partial<Filters>>({});
     const [search, setSearch] = useState('');
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -23,7 +23,7 @@ export default function Browse() {
 
     const hasActiveFilters = Boolean(filters.subject || filters.minRating || search);
 
-    const handleFilterChange = (newFilters: Filters) => {
+    const handleFilterChange = (newFilters: Partial<Filters>) => {
         setFilters(newFilters);
     };
 

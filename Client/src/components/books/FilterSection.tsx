@@ -1,13 +1,15 @@
 import { X } from 'lucide-react';
 
+interface Filters {
+    subject?: string;
+    minRating?: number;
+}
+
 interface FilterSectionProps {
-    filters: {
-        subject?: string;
-        minRating?: number;
-    };
+    filters: Filters;
     subjects: string[];
     // eslint-disable-next-line no-unused-vars
-    onFilterChange: (filters: unknown) => void;
+    onFilterChange: (filters: Filters) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
 }
@@ -44,7 +46,13 @@ export function FilterSection({ filters, subjects, onFilterChange, onClearFilter
                 </label>
                 <select
                     value={filters.subject || ''}
-                    onChange={(e) => onFilterChange({ ...filters, subject: e.target.value || undefined })}
+                    onChange={(e) => {
+                        const value = e.target.value;
+                        onFilterChange({
+                            ...filters,
+                            subject: value || undefined
+                        });
+                    }}
                     className="w-full p-2 bg-white/80 dark:bg-library-dark-background/80 border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent"
                 >
                     <option value="">All Subjects</option>
@@ -63,7 +71,13 @@ export function FilterSection({ filters, subjects, onFilterChange, onClearFilter
                 </label>
                 <select
                     value={filters.minRating || ''}
-                    onChange={(e) => onFilterChange({ ...filters, minRating: Number(e.target.value) || undefined })}
+                    onChange={(e) => {
+                        const value = e.target.value;
+                        onFilterChange({
+                            ...filters,
+                            minRating: value ? Number(value) : undefined
+                        });
+                    }}
                     className="w-full p-2 bg-white/80 dark:bg-library-dark-background/80 border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent"
                 >
                     <option value="">Any Rating</option>

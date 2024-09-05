@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Book, User, Moon, Sun } from 'lucide-react';
-import { useAppSelector } from '../../store/hooks';
+import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { selectCurrentUser } from '../../features/auth/authSlice';
-import { useState } from 'react';
+import { selectIsDark, toggleTheme } from '../../features/theme/themeSlice';
 import { LogoutButton } from '../common/LogoutButton';
 
 export function Navigation() {
     const user = useAppSelector(selectCurrentUser);
-    const [isDark, setIsDark] = useState(false);
+    const isDark = useAppSelector(selectIsDark);
+    const dispatch = useAppDispatch();
 
     const toggleDarkMode = () => {
-        setIsDark(!isDark);
-        document.documentElement.classList.toggle('dark');
+        dispatch(toggleTheme());
     };
 
     return (
@@ -43,21 +43,19 @@ export function Navigation() {
                         <button
                             onClick={toggleDarkMode}
                             className="p-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
-                            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                            aria-label="Toggle dark mode"
                         >
                             {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                         </button>
 
                         {user ? (
-                            <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-4">
                                 <Link
                                     to="/profile"
                                     className="flex items-center gap-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
                                 >
-                                    <div className="w-8 h-8 rounded-full bg-library-primary/10 dark:bg-library-dark-primary/10 flex items-center justify-center">
-                                        <User className="w-4 h-4" />
-                                    </div>
-                                    <span className="font-serif hidden md:inline">{user.firstName} {user.lastName}</span>
+                                    <User className="w-5 h-5" />
+                                    <span>{user.firstName} {user.lastName}</span>
                                 </Link>
                                 <LogoutButton />
                             </div>
