@@ -3,6 +3,7 @@ import type { RootState } from '../../store';
 import { AuthState, AuthResponse } from '../../types/authTypes';
 import { parseUserFromToken, verifyToken } from '../../lib/authUtils';
 import { authApi } from './authApi';
+import { booksApi } from '../books/booksApi';
 
 const AUTH_STORAGE_KEY = 'auth';
 
@@ -45,6 +46,15 @@ export const logoutUser = createAsyncThunk(
             }
         }
         dispatch(authSlice.actions.clearAuth());
+        dispatch(booksApi.util.resetApiState());
+        dispatch(
+            booksApi.util.invalidateTags([
+                'Books',
+                'BookDetails',
+                'Watchlist',
+                'LikedBooks'
+            ])
+        );
     }
 );
 

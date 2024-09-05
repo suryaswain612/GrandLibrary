@@ -37,7 +37,7 @@
         {
             try
             {
-                var cacheKey = $"search:{query}:{sort}:{page}";
+                var cacheKey = $"search:{query}:{sort}:{page}:{userId}";
                 var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
                 if (cachedResult != null)
@@ -96,7 +96,7 @@
         {
             try
             {
-                var cacheKey = $"bookDetails:{bookId}";
+                var cacheKey = $"bookDetails:{bookId}:{userId}";
                 var cachedDetails = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
 
                 if (cachedDetails != null)
@@ -172,7 +172,7 @@
         {
             try
             {
-                var cacheKey = $"genre:{genre}:{page}";
+                var cacheKey = $"genre:{genre}:{page}:{userId}";
                 var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
                 if (cachedResult != null)

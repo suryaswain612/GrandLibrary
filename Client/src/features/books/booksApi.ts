@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { PaginatedResult, Book, BookDetails, AuthorDetails, UserBookInteraction } from '../../types/bookTypes';
-import { baseQueryWithReauth } from "../auth/autQueries"
+import { baseQueryWithReauth } from "../auth/baseQueryWithReauth"
 
 export const booksApi = createApi({
     reducerPath: 'booksApi',

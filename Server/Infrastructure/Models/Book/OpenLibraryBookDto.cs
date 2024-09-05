@@ -46,7 +46,7 @@
         private static string GetCoverUrl(OpenLibraryDoc doc)
         {
             if (doc.CoverId.HasValue)
-                return $"https://covers.openlibrary.org/b/id/{doc.CoverId}-L.jpg";
+                return $"https://covers.openlibrary.org/b/id/{doc.CoverId}-M.jpg";
 
             return null;
         }

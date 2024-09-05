@@ -8,6 +8,7 @@ import { Loader2, LogIn, Book } from 'lucide-react';
 import { useLoginMutation } from '../features/auth/authApi';
 import { useAppDispatch } from '../store/hooks';
 import { setCredentials } from '../features/auth/authSlice';
+import { booksApi } from '@/features/books/booksApi';
 
 const loginSchema = z.object({
     email: z.string().email('Invalid email address'),
@@ -36,6 +37,15 @@ export default function Login() {
             setIsLoading(true);
             const result = await login(data).unwrap();
             dispatch(setCredentials(result));
+
+            dispatch(
+                booksApi.util.invalidateTags([
+                    'Books',
+                    'BookDetails',
+                    'Watchlist',
+                    'LikedBooks'
+                ])
+            );
 
             const from = location.state?.from?.pathname || '/';
             navigate(from, { replace: true });
