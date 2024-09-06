@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FeaturedBooks } from '@/components/books/FeaturedBooks';
 import { useGetAllBooksQuery, useGetGenresQuery, useGetBooksByGenreQuery } from '@/features/books/booksApi';

@@ -1,18 +1,32 @@
 import { Link } from 'react-router-dom';
-import { Book, User, Moon, Sun } from 'lucide-react';
+import { Book, User, Moon, Sun, ChevronDown } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { selectCurrentUser } from '../../features/auth/authSlice';
 import { selectIsDark, toggleTheme } from '../../features/theme/themeSlice';
 import { LogoutButton } from '../common/LogoutButton';
+import { useState, useRef, useEffect } from 'react';
 
 export function Navigation() {
     const user = useAppSelector(selectCurrentUser);
     const isDark = useAppSelector(selectIsDark);
     const dispatch = useAppDispatch();
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     const toggleDarkMode = () => {
         dispatch(toggleTheme());
     };
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-library-paper dark:bg-library-dark-paper border-b border-library-wood/20 dark:border-library-dark-wood/20">
@@ -50,13 +64,44 @@ export function Navigation() {
 
                         {user ? (
                             <div className="flex items-center gap-4">
-                                <Link
-                                    to="/profile"
-                                    className="flex items-center gap-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
-                                >
-                                    <User className="w-5 h-5" />
-                                    <span>{user.firstName} {user.lastName}</span>
-                                </Link>
+                                <div className="relative" ref={dropdownRef}>
+                                    <button
+                                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                        className="flex items-center gap-2 text-library-text-primary dark:text-library-dark-text-primary hover:text-library-primary dark:hover:text-library-dark-primary transition-colors"
+                                    >
+                                        <User className="w-5 h-5" />
+                                        <span>{user.firstName} {user.lastName}</span>
+                                        <ChevronDown className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'transform rotate-180' : ''}`} />
+                                    </button>
+
+                                    {isDropdownOpen && (
+                                        <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-library-paper dark:bg-library-dark-paper border border-library-wood/20 dark:border-library-dark-wood/20">
+                                            <div className="py-1">
+                                                <Link
+                                                    to="/profile"
+                                                    className="block px-4 py-2 text-sm text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-primary/10 dark:hover:bg-library-dark-primary/10"
+                                                    onClick={() => setIsDropdownOpen(false)}
+                                                >
+                                                    Profile
+                                                </Link>
+                                                <Link
+                                                    to="/watchlist"
+                                                    className="block px-4 py-2 text-sm text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-primary/10 dark:hover:bg-library-dark-primary/10"
+                                                    onClick={() => setIsDropdownOpen(false)}
+                                                >
+                                                    Watchlist
+                                                </Link>
+                                                <Link
+                                                    to="/liked-books"
+                                                    className="block px-4 py-2 text-sm text-library-text-primary dark:text-library-dark-text-primary hover:bg-library-primary/10 dark:hover:bg-library-dark-primary/10"
+                                                    onClick={() => setIsDropdownOpen(false)}
+                                                >
+                                                    Liked Books
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                                 <LogoutButton />
                             </div>
                         ) : (
