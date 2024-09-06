@@ -1,35 +1,48 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FeaturedBooks } from '@/components/books/FeaturedBooks';
-import { useGetAllBooksQuery } from '@/features/books/booksApi';
+import { useGetAllBooksQuery, useGetGenresQuery, useGetBooksByGenreQuery } from '@/features/books/booksApi';
 import { Sidebar } from '@/components/books/Sidebar';
 
 interface Filters {
-    subject?: string;
+    genre?: string;
     minRating?: number;
 }
 
 export default function Browse() {
-    const [filters, setFilters] = useState<Partial<Filters>>({});
+    const [filters, setFilters] = useState<Filters>({});
     const [search, setSearch] = useState('');
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [page, setPage] = useState(1);
 
-    const { data: initialData } = useGetAllBooksQuery({ page: 1, query: "" });
+    const { data: genres = [] } = useGetGenresQuery();
+    const { data: searchResults } = useGetAllBooksQuery({ 
+        page, 
+        query: search 
+    }, { 
+        skip: !!filters.genre 
+    });
+    const { data: genreResults } = useGetBooksByGenreQuery({ 
+        genre: filters.genre!, 
+        page 
+    }, { 
+        skip: !filters.genre 
+    });
 
-    const subjects = useMemo(() => {
-        if (!initialData?.data) return [];
-        return Array.from(new Set(initialData.data.flatMap(book => book.subjects))).sort();
-    }, [initialData]);
+    const books = filters.genre ? genreResults : searchResults;
+    const hasActiveFilters = Boolean(filters.genre || filters.minRating || search);
 
-    const hasActiveFilters = Boolean(filters.subject || filters.minRating || search);
-
-    const handleFilterChange = (newFilters: Partial<Filters>) => {
+    const handleFilterChange = (newFilters: Filters) => {
+        if (newFilters.genre !== filters.genre) {
+            setPage(1);
+        }
         setFilters(newFilters);
     };
 
     const clearFilters = () => {
         setFilters({});
         setSearch('');
+        setPage(1);
     };
 
     return (
@@ -48,7 +61,7 @@ export default function Browse() {
                                 search={search}
                                 onSearchChange={setSearch}
                                 filters={filters}
-                                subjects={subjects}
+                                genres={genres.map(g => g.name)}
                                 onFilterChange={handleFilterChange}
                                 onClearFilters={clearFilters}
                                 hasActiveFilters={hasActiveFilters}
@@ -57,14 +70,15 @@ export default function Browse() {
                     )}
                 </AnimatePresence>
 
-                <main className="flex-1">
-                    <FeaturedBooks
-                        setIsSidebarOpen={setIsSidebarOpen}
-                        isSidebarOpen={isSidebarOpen}
-                        search={search}
-                        filters={filters}
-                    />
-                </main>
+                <FeaturedBooks
+                    setIsSidebarOpen={setIsSidebarOpen}
+                    isSidebarOpen={isSidebarOpen}
+                    search={search}
+                    filters={filters}
+                    books={books}
+                    page={page}
+                    onPageChange={setPage}
+                />
             </div>
         </div>
     );

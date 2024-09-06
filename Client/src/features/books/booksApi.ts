@@ -8,8 +8,11 @@ interface GetBooksParams {
     query?: string;
     filters?: {
         subject?: string;
-        minRating?: number;
     };
+}
+
+interface Genre {
+    name: string;
 }
 
 export const booksApi = createApi({
@@ -29,7 +32,6 @@ export const booksApi = createApi({
                 params.append('page', page.toString());
                 if (query) params.append('query', query);
                 if (filters.subject) params.append('subject', filters.subject);
-                if (filters.minRating) params.append('minRating', filters.minRating.toString());
 
                 return {
                     url: 'books/search',
@@ -44,6 +46,20 @@ export const booksApi = createApi({
                         { type: 'Books', id: 'LIST' }
                     ]
                     : [{ type: 'Books', id: 'LIST' }]
+        }),
+
+        getGenres: builder.query<Genre[], void>({
+            query: () => 'books/genres',
+            keepUnusedDataFor: 3600, // Cache for 1 hour since genres don't change often
+        }),
+
+        getBooksByGenre: builder.query<PaginatedResult<Book>, { genre: string; page: number }>({
+            query: ({ genre, page = 1 }) => ({
+                url: `books/by-genre/${encodeURIComponent(genre)}`,
+                params: { page }
+            }),
+            keepUnusedDataFor: 300,
+            providesTags: (_result, _error, { genre }) => [{ type: 'BooksByGenre', id: genre }]
         }),
 
         getBookById: builder.query<BookDetails, string>({
@@ -102,5 +118,7 @@ export const {
     useGetWatchlistQuery,
     useGetLikedBooksQuery,
     useUpdateBookLikeMutation,
-    useUpdateBookWatchlistMutation
+    useUpdateBookWatchlistMutation,
+    useGetGenresQuery,
+    useGetBooksByGenreQuery
 } = booksApi;

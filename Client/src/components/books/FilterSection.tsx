@@ -1,14 +1,13 @@
 import { X } from 'lucide-react';
 
 interface Filters {
-    subject?: string;
+    genre?: string;
     minRating?: number;
 }
 
 interface FilterSectionProps {
     filters: Filters;
-    subjects: string[];
-    // eslint-disable-next-line no-unused-vars
+    genres: string[];
     onFilterChange: (filters: Filters) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
@@ -21,7 +20,7 @@ const RATING_OPTIONS = [
     { value: 1, label: '1+ Stars' }
 ];
 
-export function FilterSection({ filters, subjects, onFilterChange, onClearFilters, hasActiveFilters }: FilterSectionProps) {
+export function FilterSection({ filters, genres, onFilterChange, onClearFilters, hasActiveFilters }: FilterSectionProps) {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -39,26 +38,26 @@ export function FilterSection({ filters, subjects, onFilterChange, onClearFilter
                 )}
             </div>
 
-            {/* Subject Filter */}
+            {/* Genre Filter */}
             <div className="space-y-2">
                 <label className="block text-sm font-medium text-library-text-primary dark:text-library-dark-text-primary">
-                    Subject
+                    Genre
                 </label>
                 <select
-                    value={filters.subject || ''}
+                    value={filters.genre || ''}
                     onChange={(e) => {
                         const value = e.target.value;
                         onFilterChange({
                             ...filters,
-                            subject: value || undefined
+                            genre: value || undefined
                         });
                     }}
                     className="w-full p-2 bg-white/80 dark:bg-library-dark-background/80 border border-library-wood/30 dark:border-library-dark-wood/30 rounded-lg focus:ring-2 focus:ring-library-primary dark:focus:ring-library-dark-primary focus:border-transparent"
                 >
-                    <option value="">All Subjects</option>
-                    {subjects.map((subject) => (
-                        <option key={subject} value={subject}>
-                            {subject}
+                    <option value="">All Genres</option>
+                    {genres.map((genre) => (
+                        <option key={genre} value={genre}>
+                            {genre}
                         </option>
                     ))}
                 </select>

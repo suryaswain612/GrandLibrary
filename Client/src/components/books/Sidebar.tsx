@@ -3,7 +3,7 @@ import { SearchInput } from './SearchInput';
 import { FilterSection } from './FilterSection';
 
 interface Filters {
-    subject?: string;
+    genre?: string;
     minRating?: number;
 }
 
@@ -11,7 +11,7 @@ interface SidebarProps {
     search: string;
     onSearchChange: (value: string) => void;
     filters: Filters;
-    subjects: string[];
+    genres: string[];
     onFilterChange: (filters: Filters) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
@@ -21,7 +21,7 @@ export function Sidebar({
     search,
     onSearchChange,
     filters,
-    subjects,
+    genres,
     onFilterChange,
     onClearFilters,
     hasActiveFilters
@@ -32,7 +32,7 @@ export function Sidebar({
                 <SearchInput value={search} onChange={onSearchChange} />
                 <FilterSection
                     filters={filters}
-                    subjects={subjects}
+                    genres={genres}
                     onFilterChange={onFilterChange}
                     onClearFilters={onClearFilters}
                     hasActiveFilters={hasActiveFilters}

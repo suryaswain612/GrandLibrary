@@ -1,68 +1,60 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useGetAllBooksQuery } from '../../features/books/booksApi';
+import { useMemo } from 'react';
 import { BookCard } from './BookCard';
 import { Pagination } from '../common/Pagination';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { Filter } from 'lucide-react';
-import { useDebounce } from '@/hooks/useDebounce';
+import { PaginatedResult, Book } from '@/types/bookTypes';
 
 interface FeaturedBooksProps {
-    // eslint-disable-next-line no-unused-vars
     setIsSidebarOpen: (open: boolean) => void;
     isSidebarOpen: boolean;
     search: string;
     filters: {
-        subject?: string;
+        genre?: string;
         minRating?: number;
     };
+    books?: PaginatedResult<Book>;
+    page: number;
+    onPageChange: (page: number) => void;
 }
 
-export function FeaturedBooks({ setIsSidebarOpen, isSidebarOpen, search, filters }: FeaturedBooksProps) {
-    const [page, setPage] = useState(1);
-    const debouncedSearch = useDebounce(search, 300);
-
-    const { data: books, isLoading, error } = useGetAllBooksQuery({
-        page,
-        query: debouncedSearch,
-        filters: {
-            subject: filters.subject || undefined,
-            minRating: filters.minRating || undefined
-        }
-    });
-
-    useEffect(() => {
-        setPage(1);
-    }, [debouncedSearch, filters]);
-
+export function FeaturedBooks({ 
+    setIsSidebarOpen, 
+    isSidebarOpen, 
+    search, 
+    filters,
+    books,
+    page,
+    onPageChange
+}: FeaturedBooksProps) {
     const filteredBooks = useMemo(() => {
         if (!books?.data) return null;
 
+        let filtered = books.data;
+
+        // Apply client-side rating filter if specified
+        if (filters.minRating) {
+            filtered = filtered.filter(book => (book.ratingsAverage || 0) >= filters.minRating!);
+        }
+
         return {
-            data: books.data,
+            data: filtered,
             totalCount: books.totalCount,
             currentPage: page,
             pageSize: books.pageSize || 20,
             totalPages: books.totalPages
         };
-    }, [books, page]);
+    }, [books, filters.minRating, page]);
 
     const handlePageChange = (newPage: number) => {
-        setPage(newPage);
+        onPageChange(newPage);
         document.getElementById('featured-books')?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    if (isLoading) {
+    if (!books) {
         return (
             <div className="flex-1 flex items-center justify-center">
                 <LoadingSpinner />
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="flex-1 flex items-center justify-center text-library-text-primary dark:text-library-dark-text-primary">
-                <p>Error loading books. Please try again later.</p>
             </div>
         );
     }
@@ -93,7 +85,7 @@ export function FeaturedBooks({ setIsSidebarOpen, isSidebarOpen, search, filters
         <div className="flex-1 p-6" id="featured-books">
             <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-serif font-medium text-library-text-primary dark:text-library-dark-text-primary">
-                    Featured Books
+                    {search ? 'Search Results' : filters.genre ? `${filters.genre} Books` : 'Featured Books'}
                 </h2>
                 <button
                     onClick={() => setIsSidebarOpen(!isSidebarOpen)}
