@@ -11,6 +11,9 @@ const Register = lazy(() => import("@/pages/Register"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const BookReader = lazy(() => import('@/pages/BookReader'));
 const Browse = lazy(() => import('@/pages/Browse'));
+const UserProfile = lazy(() => import('@/pages/UserProfile'));
+const Watchlist = lazy(() => import('@/pages/Watchlist'));
+const LikedBooks = lazy(() => import('@/pages/LikedBooks'));
 
 export default function AppRoutes() {
   return (
@@ -39,6 +42,30 @@ export default function AppRoutes() {
               element={
                 <Suspense fallback={<LoadingSpinner />}>
                   <BookReader />
+                </Suspense>
+              }
+            />
+            <Route
+              path="profile"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <UserProfile />
+                </Suspense>
+              }
+            />
+            <Route
+              path="watchlist"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <Watchlist />
+                </Suspense>
+              }
+            />
+            <Route
+              path="liked-books"
+              element={
+                <Suspense fallback={<LoadingSpinner />}>
+                  <LikedBooks />
                 </Suspense>
               }
             />
