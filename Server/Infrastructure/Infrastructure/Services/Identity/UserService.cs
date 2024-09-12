@@ -171,7 +171,7 @@
                 {
                     user.Email = request.NewEmail;
                     user.UserName = request.NewEmail;
-                    user.EmailConfirmed = false;
+                    user.EmailConfirmed = true;
 
                     var result = await _userManager.UpdateAsync(user);
                     if (!result.Succeeded)

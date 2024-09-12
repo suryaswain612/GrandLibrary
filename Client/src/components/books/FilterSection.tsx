@@ -8,6 +8,7 @@ interface Filters {
 interface FilterSectionProps {
     filters: Filters;
     genres: string[];
+    // eslint-disable-next-line no-unused-vars
     onFilterChange: (filters: Filters) => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;

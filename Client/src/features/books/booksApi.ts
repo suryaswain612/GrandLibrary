@@ -50,7 +50,7 @@ export const booksApi = createApi({
 
         getGenres: builder.query<Genre[], void>({
             query: () => 'books/genres',
-            keepUnusedDataFor: 3600, // Cache for 1 hour since genres don't change often
+            keepUnusedDataFor: 3600,
         }),
 
         getBooksByGenre: builder.query<PaginatedResult<Book>, { genre: string; page: number }>({
@@ -79,7 +79,13 @@ export const booksApi = createApi({
                 params: { page }
             }),
             keepUnusedDataFor: 300,
-            providesTags: ['Watchlist']
+            providesTags: (result) =>
+                result
+                    ? [
+                        ...result.data.map(({ id }) => ({ type: 'Watchlist' as const, id })),
+                        { type: 'Watchlist', id: 'LIST' }
+                    ]
+                    : [{ type: 'Watchlist', id: 'LIST' }]
         }),
 
         getLikedBooks: builder.query<PaginatedResult<Book>, number>({
@@ -88,7 +94,13 @@ export const booksApi = createApi({
                 params: { page }
             }),
             keepUnusedDataFor: 300,
-            providesTags: ['LikedBooks']
+            providesTags: (result) =>
+                result
+                    ? [
+                        ...result.data.map(({ id }) => ({ type: 'LikedBooks' as const, id })),
+                        { type: 'LikedBooks', id: 'LIST' }
+                    ]
+                    : [{ type: 'LikedBooks', id: 'LIST' }]
         }),
 
         updateBookLike: builder.mutation<UserBookInteraction, { bookId: string; like: boolean }>({
@@ -97,7 +109,30 @@ export const booksApi = createApi({
                 method: 'POST',
                 body: { like }
             }),
-            invalidatesTags: ['LikedBooks', 'BookDetails']
+            async onQueryStarted({ bookId, like }, { dispatch, queryFulfilled, getState }) {
+                const likedPatchResult = dispatch(
+                    booksApi.util.updateQueryData('getLikedBooks', 1, (draft) => {
+                        if (!like && draft) {
+                            draft.data = draft.data.filter(book => book.id !== bookId);
+                        }
+                    })
+                );
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    likedPatchResult.undo();
+                }
+            },
+            invalidatesTags: (result, error, { bookId }) => [
+                { type: 'LikedBooks', id: bookId },
+                { type: 'LikedBooks', id: 'LIST' },
+                { type: 'Watchlist', id: bookId },
+                { type: 'Watchlist', id: 'LIST' },
+                { type: 'BookDetails', id: bookId },
+                { type: 'Books', id: bookId },
+                { type: 'Books', id: 'LIST' }
+            ]
         }),
 
         updateBookWatchlist: builder.mutation<UserBookInteraction, { bookId: string; watchlist: boolean }>({
@@ -106,7 +141,30 @@ export const booksApi = createApi({
                 method: 'POST',
                 body: { watchlist }
             }),
-            invalidatesTags: ['Watchlist', 'BookDetails']
+            async onQueryStarted({ bookId, watchlist }, { dispatch, queryFulfilled }) {
+                const watchlistPatchResult = dispatch(
+                    booksApi.util.updateQueryData('getWatchlist', 1, (draft) => {
+                        if (!watchlist && draft) {
+                            draft.data = draft.data.filter(book => book.id !== bookId);
+                        }
+                    })
+                );
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    watchlistPatchResult.undo();
+                }
+            },
+            invalidatesTags: (result, error, { bookId }) => [
+                { type: 'Watchlist', id: bookId },
+                { type: 'Watchlist', id: 'LIST' },
+                { type: 'LikedBooks', id: bookId },
+                { type: 'LikedBooks', id: 'LIST' },
+                { type: 'BookDetails', id: bookId },
+                { type: 'Books', id: bookId },
+                { type: 'Books', id: 'LIST' }
+            ]
         })
     })
 });

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useMemo } from 'react';
 import { BookCard } from './BookCard';
 import { Pagination } from '../common/Pagination';
@@ -18,10 +19,10 @@ interface FeaturedBooksProps {
     onPageChange: (page: number) => void;
 }
 
-export function FeaturedBooks({ 
-    setIsSidebarOpen, 
-    isSidebarOpen, 
-    search, 
+export function FeaturedBooks({
+    setIsSidebarOpen,
+    isSidebarOpen,
+    search,
     filters,
     books,
     page,

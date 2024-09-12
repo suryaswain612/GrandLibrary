@@ -11,6 +11,7 @@ interface LikeButtonProps {
     isLiked?: boolean;
     className?: string;
     size?: 'sm' | 'md' | 'lg';
+    onUnlike?: () => void;
 }
 
 export const LikeButton = memo(function LikeButton({
@@ -18,6 +19,7 @@ export const LikeButton = memo(function LikeButton({
     isLiked = false,
     className,
     size = 'md',
+    onUnlike
 }: LikeButtonProps) {
     const isAuthenticated = useSelector(selectIsAuthenticated);
     const [optimisticLiked, setOptimisticLiked] = useState(isLiked);
@@ -34,7 +36,12 @@ export const LikeButton = memo(function LikeButton({
 
         if (isLoading) return;
 
+        const isUnliking = optimisticLiked;
         setOptimisticLiked(!optimisticLiked);
+
+        if (isUnliking && onUnlike) {
+            onUnlike();
+        }
 
         try {
             await updateBookLike({
@@ -50,7 +57,7 @@ export const LikeButton = memo(function LikeButton({
             toast.error('Failed to update book like status');
             console.error('Like error:', error);
         }
-    }, [bookId, isAuthenticated, isLoading, updateBookLike, optimisticLiked]);
+    }, [bookId, isAuthenticated, isLoading, updateBookLike, optimisticLiked, onUnlike]);
 
     React.useEffect(() => {
         setOptimisticLiked(isLiked);

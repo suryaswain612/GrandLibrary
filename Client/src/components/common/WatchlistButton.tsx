@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, memo } from 'react';
 import { Bookmark } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -13,6 +13,7 @@ interface WatchlistButtonProps {
     className?: string;
     variant?: 'icon' | 'full';
     size?: 'sm' | 'md' | 'lg';
+    onRemove?: () => void;
 }
 
 function WatchlistButtonComponent({
@@ -21,23 +22,31 @@ function WatchlistButtonComponent({
     className,
     variant = 'full',
     size = 'md',
+    onRemove
 }: WatchlistButtonProps) {
     const navigate = useNavigate();
     const isAuthenticated = useSelector(selectIsAuthenticated);
-    const [updateBookWatchlist] = useUpdateBookWatchlistMutation();
     const [optimisticWatchlisted, setOptimisticWatchlisted] = useState(isWatchlisted);
+    const [updateBookWatchlist, { isLoading }] = useUpdateBookWatchlistMutation();
 
     const handleWatchlist = useCallback(async (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
 
         if (!isAuthenticated) {
-            toast.error('Please log in to add books to your watchlist');
+            toast.error('Please log in to manage your watchlist');
             navigate('/login', { state: { from: window.location.pathname } });
             return;
         }
 
+        if (isLoading) return;
+
+        const isRemoving = optimisticWatchlisted;
         setOptimisticWatchlisted(!optimisticWatchlisted);
+
+        if (isRemoving && onRemove) {
+            onRemove();
+        }
 
         try {
             await updateBookWatchlist({
@@ -46,16 +55,14 @@ function WatchlistButtonComponent({
             }).unwrap();
 
             toast.success(
-                optimisticWatchlisted
-                    ? 'Book removed from watchlist'
-                    : 'Book added to watchlist'
+                optimisticWatchlisted ? 'Book removed from watchlist' : 'Book added to watchlist'
             );
         } catch (error) {
             setOptimisticWatchlisted(optimisticWatchlisted);
-            toast.error('Failed to update watchlist');
+            toast.error('Failed to update watchlist status');
             console.error('Watchlist error:', error);
         }
-    }, [bookId, isAuthenticated, navigate, optimisticWatchlisted, updateBookWatchlist]);
+    }, [bookId, isAuthenticated, isLoading, navigate, updateBookWatchlist, optimisticWatchlisted, onRemove]);
 
     React.useEffect(() => {
         setOptimisticWatchlisted(isWatchlisted);
@@ -127,4 +134,4 @@ function WatchlistButtonComponent({
     );
 }
 
-export const WatchlistButton = React.memo(WatchlistButtonComponent);
+export const WatchlistButton = memo(WatchlistButtonComponent);
