@@ -109,7 +109,7 @@ export const booksApi = createApi({
                 method: 'POST',
                 body: { like }
             }),
-            async onQueryStarted({ bookId, like }, { dispatch, queryFulfilled, getState }) {
+            async onQueryStarted({ bookId, like }, { dispatch, queryFulfilled }) {
                 const likedPatchResult = dispatch(
                     booksApi.util.updateQueryData('getLikedBooks', 1, (draft) => {
                         if (!like && draft) {
@@ -124,7 +124,7 @@ export const booksApi = createApi({
                     likedPatchResult.undo();
                 }
             },
-            invalidatesTags: (result, error, { bookId }) => [
+            invalidatesTags: (_result, _error, { bookId }) => [
                 { type: 'LikedBooks', id: bookId },
                 { type: 'LikedBooks', id: 'LIST' },
                 { type: 'Watchlist', id: bookId },
@@ -156,7 +156,7 @@ export const booksApi = createApi({
                     watchlistPatchResult.undo();
                 }
             },
-            invalidatesTags: (result, error, { bookId }) => [
+            invalidatesTags: (_result, _error, { bookId }) => [
                 { type: 'Watchlist', id: bookId },
                 { type: 'Watchlist', id: 'LIST' },
                 { type: 'LikedBooks', id: bookId },
