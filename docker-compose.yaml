@@ -101,6 +101,23 @@ services:
     networks:
       - app-network
 
+# Client (React - Vite - TypeScipt)
+  client:
+    build:
+      context: ./Client
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL}
+    container_name: react-client
+    ports:
+      - '3000:80'
+    depends_on:
+      - api
+    environment:
+      - NODE_ENV=Production
+    networks:
+      - app-network
+
 volumes:
   postgres_data:
   pgadmin_data:
