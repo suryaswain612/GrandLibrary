@@ -40,7 +40,7 @@ export function Navigation() {
                             <div className="w-10 h-10 rounded-full bg-library-primary/10 dark:bg-library-dark-primary/10 flex items-center justify-center">
                                 <Book className="w-6 h-6" />
                             </div>
-                            <span className="text-xl font-serif font-bold">Grand Library</span>
+                            <span className="text-xl font-serif font-bold">GrandLibrary</span>
                         </Link>
 
                         <div className="hidden md:flex items-center gap-6">

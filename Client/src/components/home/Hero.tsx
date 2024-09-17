@@ -29,7 +29,7 @@ export function Hero() {
                             <h1 className="text-4xl tracking-tight font-serif font-bold text-library-text-primary dark:text-library-dark-text-primary sm:text-5xl md:text-6xl">
                                 <span className="block">Welcome to the</span>
                                 <span className="block text-library-primary dark:text-library-dark-primary">
-                                    Grand Library
+                                    GrandLibrary
                                 </span>
                             </h1>
 

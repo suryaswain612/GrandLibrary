@@ -18,7 +18,7 @@ const LikedBooks = lazy(() => import('@/pages/LikedBooks'));
 export default function AppRoutes() {
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-library-background dark:bg-library-dark-background transition-colors">
+      <div className="bg-library-background dark:bg-library-dark-background transition-colors">
         <Routes>
           <Route path="/" element={<MainLayout />}>
             <Route

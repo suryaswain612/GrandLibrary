@@ -7,7 +7,6 @@ export function useDarkMode() {
   const isDark = useSelector(selectIsDark);
 
   useEffect(() => {
-    // Ensure theme class is applied when component mounts
     const root = window.document.documentElement;
     if (isDark) {
       root.classList.add('dark');
@@ -15,7 +14,6 @@ export function useDarkMode() {
       root.classList.remove('dark');
     }
 
-    // Listen for system theme changes
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
       dispatch(setTheme(e.matches));

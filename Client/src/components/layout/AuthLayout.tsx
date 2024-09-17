@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Navigation } from './Navigation';
+import { Footer } from '../common/Footer';
 
 export function AuthLayout() {
     return (
@@ -8,6 +9,7 @@ export function AuthLayout() {
             <div className="flex-1">
                 <Outlet />
             </div>
+            <Footer />
         </div>
     );
 }
