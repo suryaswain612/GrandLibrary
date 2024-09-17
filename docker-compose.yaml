@@ -114,7 +114,7 @@ services:
     depends_on:
       - api
     environment:
-      - NODE_ENV=Production
+      - NODE_ENV=PROD
     networks:
       - app-network
 

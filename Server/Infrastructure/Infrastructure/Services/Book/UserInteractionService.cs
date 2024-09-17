@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.Services.Book
+namespace Infrastructure.Services.Book
 {
     using Microsoft.Extensions.Logging;
     using Microsoft.EntityFrameworkCore;
@@ -22,6 +22,7 @@
         private readonly IRepository<Book> _bookRepository;
         private readonly IOpenLibraryService _openLibraryService;
         private readonly IDomainEventDispatcher _eventDispatcher;
+        private readonly IRedisCacheService _cacheService;
         private readonly ILogger<UserInteractionService> _logger;
 
         public UserInteractionService(
@@ -29,12 +30,14 @@
             IRepository<Book> bookRepository,
             IOpenLibraryService openLibraryService,
             IDomainEventDispatcher eventDispatcher,
+            IRedisCacheService cacheService,
             ILogger<UserInteractionService> logger)
         {
             _interactionRepository = interactionRepository;
             _bookRepository = bookRepository;
             _openLibraryService = openLibraryService;
             _eventDispatcher = eventDispatcher;
+            _cacheService = cacheService;
             _logger = logger;
         }
 
@@ -43,6 +46,11 @@
             string openLibraryId,
             CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Result<UserBookInteractionDto>.Failure("User must be authenticated");
+            }
+
             try
             {
                 var book = await _bookRepository.FirstOrDefaultAsync<Book>(
@@ -78,6 +86,8 @@
 
                 await _interactionRepository.SaveChangesAsync(cancellationToken);
 
+                await InvalidateBookCachesAsync(openLibraryId);
+
                 interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, openLibraryId));
                 await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
 
@@ -92,10 +102,15 @@
         }
 
         public async Task<Result<UserBookInteractionDto>> ToggleLikeAsync(
-             string userId,
-             string openLibraryId,
-             CancellationToken cancellationToken = default)
+            string userId,
+            string openLibraryId,
+            CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Result<UserBookInteractionDto>.Failure("User must be authenticated");
+            }
+
             try
             {
                 var book = await _bookRepository.FirstOrDefaultAsync<Book>(
@@ -130,6 +145,8 @@
                 }
 
                 await _interactionRepository.SaveChangesAsync(cancellationToken);
+
+                await InvalidateBookCachesAsync(openLibraryId);
 
                 interaction.AddDomainEvent(new UserInteractionUpdatedEvent(userId, openLibraryId));
                 await _eventDispatcher.DispatchAndClearEvents(new[] { interaction });
@@ -336,6 +353,11 @@
             string userId,
             CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Result<OpenLibraryBookDto>.SuccessResult(book);
+            }
+
             try
             {
                 var dbBook = await _bookRepository.FirstOrDefaultAsync<Book>(
@@ -369,6 +391,11 @@
             string userId,
             CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Result<List<OpenLibraryBookDto>>.SuccessResult(books);
+            }
+
             try
             {
                 var openLibraryIds = books.Select(b => b.Id).ToList();
@@ -407,6 +434,18 @@
             {
                 _logger.LogError(ex, "Error enriching books with user {UserId} interactions", userId);
                 return Result<List<OpenLibraryBookDto>>.Failure("Error enriching books with user interactions");
+            }
+        }
+
+        private async Task InvalidateBookCachesAsync(string openLibraryId)
+        {
+            try
+            {
+                await _cacheService.RemoveAsync("books", $"details:{openLibraryId}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error invalidating cache for book {OpenLibraryId}", openLibraryId);
             }
         }
 

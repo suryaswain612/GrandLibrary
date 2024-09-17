@@ -1,13 +1,14 @@
-﻿namespace Infrastructure.Services.Book
+namespace Infrastructure.Services.Book
 {
     using Microsoft.Extensions.Logging;
+
+    using Mapster;
 
     using Application.Interfaces;
 
     using Shared;
 
     using Models.Book;
-    using Mapster;
 
     public class BookService : IBookService
     {
@@ -37,129 +38,120 @@
         {
             try
             {
-                //var cacheKey = $"search:{query}:{sort}:{page}:{userId}";
-                //var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
+                var cacheKey = $"search:{query}:{sort}:{page}";
+                var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
-                //if (cachedResult != null)
-                //{
-                //    if (!string.IsNullOrEmpty(userId))
-                //    {
-                //        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                //            cachedResult.Data,
-                //            userId,
-                //            cancellationToken);
-
-                //        if (enrichedBooks.Success)
-                //        {
-                //            cachedResult.Data = enrichedBooks.Data;
-                //        }
-                //    }
-                //    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
-                //}
-
-                var openLibraryResult = await _openLibraryService.SearchAsync(
-                    query, sort, page, cancellationToken);
-
-                if (!openLibraryResult.Success)
+                PaginatedResult<OpenLibraryBookDto> result;
+                if (cachedResult != null)
                 {
-                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
+                    result = cachedResult;
+                }
+                else
+                {
+                    var searchResult = await _openLibraryService.SearchAsync(query, sort, page, cancellationToken);
+                    if (!searchResult.Success)
+                    {
+                        return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(searchResult.Errors);
+                    }
+                    result = searchResult.Data;
+                    
+                    await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
                 if (!string.IsNullOrEmpty(userId))
                 {
                     var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                        openLibraryResult.Data.Data,
+                        result.Data.ToList(),
                         userId,
                         cancellationToken);
 
                     if (enrichedBooks.Success)
                     {
-                        openLibraryResult.Data.Data = enrichedBooks.Data;
+                        result.Data = enrichedBooks.Data;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Failed to enrich books with user interactions for user {UserId}: {Error}",
+                            userId, enrichedBooks.Errors);
                     }
                 }
 
-                //await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
-
-                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(openLibraryResult.Data);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error searching books with query: {Query}", query);
+                _logger.LogError(ex, "Error searching books with query {Query}", query);
                 return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("Error searching books");
             }
         }
 
         public async Task<Result<BookDetailsDto>> GetBookDetailsAsync(
-           string bookId,
-           string? userId = null,
-           CancellationToken cancellationToken = default)
+            string bookId,
+            string? userId = null,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                //var cacheKey = $"bookDetails:{bookId}:{userId}";
-                //var cachedDetails = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
+                var cacheKey = $"details:{bookId}";
+                var cachedResult = await _cacheService.GetAsync<BookDetailsDto>("books", cacheKey);
 
-                //if (cachedDetails != null)
-                //{
-                //    if (!string.IsNullOrEmpty(userId))
-                //    {
-                //        var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
-                //            cachedDetails.Adapt<OpenLibraryBookDto>(),
-                //            userId,
-                //            cancellationToken);
-
-                //        if (enrichedBook.Success)
-                //        {
-                //            cachedDetails.UserInteraction = enrichedBook.Data.UserInteraction;
-                //        }
-                //    }
-                //    return Result<BookDetailsDto>.SuccessResult(cachedDetails);
-                //}
-
-                var bookDetails = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
-                if (!bookDetails.Success)
+                BookDetailsDto result;
+                if (cachedResult != null)
                 {
-                    return Result<BookDetailsDto>.Failure(bookDetails.Errors);
+                    result = cachedResult;
                 }
-
-                var searchResult = await _openLibraryService.SearchAsync(
-                    $"key:/works/{bookId}",
-                    null,
-                    1,
-                    cancellationToken);
-
-                var detailedBook = bookDetails.Data;
-
-                if (searchResult.Success && searchResult.Data.Data.Any())
+                else
                 {
-                    var searchData = searchResult.Data.Data.First();
-                    detailedBook.NumberOfPages = searchData.NumberOfPages;
-                    detailedBook.RatingsCount = searchData.RatingsCount;
-                    detailedBook.RatingsAverage = searchData.RatingsAverage;
-                    detailedBook.Languages = searchData.Languages;
-                    detailedBook.IsEbookAvailable = searchData.IsEbookAvailable;
+                    var bookDetails = await _openLibraryService.GetBookByIdAsync(bookId, cancellationToken);
+                    if (!bookDetails.Success)
+                    {
+                        return Result<BookDetailsDto>.Failure(bookDetails.Errors);
+                    }
+
+                    var searchResult = await _openLibraryService.SearchAsync(
+                        $"key:/works/{bookId}",
+                        null,
+                        1,
+                        cancellationToken);
+
+                    result = bookDetails.Data;
+
+                    if (searchResult.Success && searchResult.Data.Data.Any())
+                    {
+                        var searchData = searchResult.Data.Data.First();
+                        result.NumberOfPages = searchData.NumberOfPages;
+                        result.RatingsCount = searchData.RatingsCount;
+                        result.RatingsAverage = searchData.RatingsAverage;
+                        result.Languages = searchData.Languages;
+                        result.IsEbookAvailable = searchData.IsEbookAvailable;
+                    }
+                    
+                    await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
                 if (!string.IsNullOrEmpty(userId))
                 {
                     var enrichedBook = await _userInteractionService.EnrichWithUserInteraction(
-                        detailedBook.Adapt<OpenLibraryBookDto>(),
+                        result.Adapt<OpenLibraryBookDto>(),
                         userId,
                         cancellationToken);
 
                     if (enrichedBook.Success)
                     {
-                        detailedBook.UserInteraction = enrichedBook.Data.UserInteraction;
+                        result.UserInteraction = enrichedBook.Data.UserInteraction;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Failed to enrich book with user interactions for user {UserId}: {Error}",
+                            userId, enrichedBook.Errors);
                     }
                 }
 
-                //await _cacheService.SetAsync("books", cacheKey, detailedBook, TimeSpan.FromDays(1));
-
-                return Result<BookDetailsDto>.SuccessResult(detailedBook);
+                return Result<BookDetailsDto>.SuccessResult(result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting book details for ID: {BookId}", bookId);
+                _logger.LogError(ex, "Error getting book details for {BookId}", bookId);
                 return Result<BookDetailsDto>.Failure("Error getting book details");
             }
         }
@@ -172,54 +164,51 @@
         {
             try
             {
-                //var cacheKey = $"genre:{genre}:{page}:{userId}";
-                //var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
+                var cacheKey = $"genre:{genre}:{page}";
+                var cachedResult = await _cacheService.GetAsync<PaginatedResult<OpenLibraryBookDto>>("books", cacheKey);
 
-                //if (cachedResult != null)
-                //{
-                //    if (!string.IsNullOrEmpty(userId))
-                //    {
-                //        var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                //            cachedResult.Data,
-                //            userId,
-                //            cancellationToken);
-
-                //        if (enrichedBooks.Success)
-                //        {
-                //            cachedResult.Data = enrichedBooks.Data;
-                //        }
-                //    }
-                //    return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(cachedResult);
-                //}
-
-                var openLibraryResult = await _openLibraryService.SearchBooksByGenreAsync(
-                    genre, null, page, cancellationToken);
-
-                if (!openLibraryResult.Success)
+                PaginatedResult<OpenLibraryBookDto> result;
+                if (cachedResult != null)
                 {
-                    return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
+                    result = cachedResult;
+                }
+                else
+                {
+                    var openLibraryResult = await _openLibraryService.SearchBooksByGenreAsync(
+                        genre, null, page, cancellationToken);
+
+                    if (!openLibraryResult.Success)
+                    {
+                        return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
+                    }
+                    result = openLibraryResult.Data;
+                    
+                    await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
                 if (!string.IsNullOrEmpty(userId))
                 {
                     var enrichedBooks = await _userInteractionService.EnrichWithUserInteractions(
-                        openLibraryResult.Data.Data,
+                        result.Data.ToList(),
                         userId,
                         cancellationToken);
 
                     if (enrichedBooks.Success)
                     {
-                        openLibraryResult.Data.Data = enrichedBooks.Data;
+                        result.Data = enrichedBooks.Data;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Failed to enrich books with user interactions for user {UserId}: {Error}",
+                            userId, enrichedBooks.Errors);
                     }
                 }
 
-                //await _cacheService.SetAsync("books", cacheKey, openLibraryResult.Data, TimeSpan.FromHours(1));
-
-                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(openLibraryResult.Data);
+                return Result<PaginatedResult<OpenLibraryBookDto>>.SuccessResult(result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting books by genre: {Genre}", genre);
+                _logger.LogError(ex, "Error getting books for genre {Genre}", genre);
                 return Result<PaginatedResult<OpenLibraryBookDto>>.Failure("Error getting books by genre");
             }
         }
