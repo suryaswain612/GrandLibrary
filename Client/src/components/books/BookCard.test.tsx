@@ -7,6 +7,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { booksApi } from '@/features/books/booksApi';
 import { authApi } from '@/features/auth/authApi';
+import authReducer from '@/features/auth/authSlice';
 import { describe, expect, it } from 'vitest';
 
 const mockBook: Book = {
@@ -31,6 +32,17 @@ const store = configureStore({
   reducer: {
     [booksApi.reducerPath]: booksApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
+    auth: authReducer,
+  },
+  preloadedState: {
+    auth: {
+      user: null,
+      token: null,
+      refreshToken: null,
+      refreshTokenExpiryTime: null,
+      isAuthenticated: false,
+      isLoading: false,
+    }
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(booksApi.middleware, authApi.middleware),
