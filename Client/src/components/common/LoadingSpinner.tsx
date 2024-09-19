@@ -33,7 +33,7 @@ export default function LoadingSpinner({
     fullScreen = false
 }: LoadingSpinnerProps = {}): JSX.Element {
     const SpinnerContent = (
-        <div className="flex flex-col items-center justify-center">
+        <div className="flex flex-col items-center justify-center" data-testid="loading-spinner">
             {variant === 'default' ? (
                 <div className={`relative ${sizeClasses[size].wrapper}`}>
                     <div className="absolute inset-0 rounded-full border-4 border-library-primary/20 dark:border-library-dark-primary/20" />

@@ -19,7 +19,6 @@ const mockBooks: Book[] = [
     timePeriod: [],
     amazonIds: []
   },
-  // Add more mock books as needed
 ];
 
 export const handlers = [
@@ -29,10 +28,10 @@ export const handlers = [
     const query = url.searchParams.get('query') || '';
 
     const filteredBooks = query
-      ? mockBooks.filter(book => 
-          book.title.toLowerCase().includes(query.toLowerCase()) ||
-          book.author.toLowerCase().includes(query.toLowerCase())
-        )
+      ? mockBooks.filter(book =>
+        book.title.toLowerCase().includes(query.toLowerCase()) ||
+        book.author.toLowerCase().includes(query.toLowerCase())
+      )
       : mockBooks;
 
     const pageSize = 20;
@@ -64,5 +63,4 @@ export const handlers = [
     return HttpResponse.json(book);
   }),
 
-  // Add more handlers as needed
 ];
