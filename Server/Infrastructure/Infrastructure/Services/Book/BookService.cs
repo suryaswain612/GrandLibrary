@@ -1,5 +1,11 @@
 namespace Infrastructure.Services.Book
 {
+    using System;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using System.Collections.Generic;
+
     using Microsoft.Extensions.Logging;
 
     using Mapster;
@@ -10,23 +16,64 @@ namespace Infrastructure.Services.Book
 
     using Models.Book;
 
+    using Infrastructure.Services.Image;
+
     public class BookService : IBookService
     {
         private readonly IOpenLibraryService _openLibraryService;
         private readonly IUserInteractionService _userInteractionService;
         private readonly IRedisCacheService _cacheService;
+        private readonly IImageCacheService _imageCacheService;
         private readonly ILogger<BookService> _logger;
 
         public BookService(
             IOpenLibraryService openLibraryService,
             IUserInteractionService userInteractionService,
             IRedisCacheService cacheService,
+            IImageCacheService imageCacheService,
             ILogger<BookService> logger)
         {
             _openLibraryService = openLibraryService;
             _userInteractionService = userInteractionService;
             _cacheService = cacheService;
+            _imageCacheService = imageCacheService;
             _logger = logger;
+        }
+
+        private string GetLocalCoverUrl(int? coverId)
+        {
+            return coverId.HasValue ? _imageCacheService.GetLocalImageUrl(coverId.Value) : null;
+        }
+
+        private void TransformUrlsInBook(OpenLibraryBookDto book)
+        {
+            if (book?.CoverUrl != null)
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(book.CoverUrl, @"/b/id/(\d+)");
+                if (match.Success && int.TryParse(match.Groups[1].Value, out int coverId))
+                {
+                    book.CoverUrl = GetLocalCoverUrl(coverId);
+                }
+            }
+        }
+
+        private void TransformUrlsInBookDetails(BookDetailsDto bookDetails)
+        {
+            if (bookDetails?.CoverUrls != null)
+            {
+                bookDetails.CoverUrls = bookDetails.CoverUrls
+                    .Select(url =>
+                    {
+                        var match = System.Text.RegularExpressions.Regex.Match(url, @"/b/id/(\d+)");
+                        if (match.Success && int.TryParse(match.Groups[1].Value, out int coverId))
+                        {
+                            return GetLocalCoverUrl(coverId);
+                        }
+                        return url;
+                    })
+                    .Where(url => url != null)
+                    .ToList();
+            }
         }
 
         public async Task<Result<PaginatedResult<OpenLibraryBookDto>>> SearchBooksAsync(
@@ -45,6 +92,10 @@ namespace Infrastructure.Services.Book
                 if (cachedResult != null)
                 {
                     result = cachedResult;
+                    foreach (var book in result.Data)
+                    {
+                        TransformUrlsInBook(book);
+                    }
                 }
                 else
                 {
@@ -54,7 +105,12 @@ namespace Infrastructure.Services.Book
                         return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(searchResult.Errors);
                     }
                     result = searchResult.Data;
-                    
+
+                    foreach (var book in result.Data)
+                    {
+                        TransformUrlsInBook(book);
+                    }
+
                     await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
@@ -99,6 +155,7 @@ namespace Infrastructure.Services.Book
                 if (cachedResult != null)
                 {
                     result = cachedResult;
+                    TransformUrlsInBookDetails(result);
                 }
                 else
                 {
@@ -125,7 +182,9 @@ namespace Infrastructure.Services.Book
                         result.Languages = searchData.Languages;
                         result.IsEbookAvailable = searchData.IsEbookAvailable;
                     }
-                    
+
+                    TransformUrlsInBookDetails(result);
+
                     await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
@@ -171,6 +230,10 @@ namespace Infrastructure.Services.Book
                 if (cachedResult != null)
                 {
                     result = cachedResult;
+                    foreach (var book in result.Data)
+                    {
+                        TransformUrlsInBook(book);
+                    }
                 }
                 else
                 {
@@ -182,7 +245,12 @@ namespace Infrastructure.Services.Book
                         return Result<PaginatedResult<OpenLibraryBookDto>>.Failure(openLibraryResult.Errors);
                     }
                     result = openLibraryResult.Data;
-                    
+
+                    foreach (var book in result.Data)
+                    {
+                        TransformUrlsInBook(book);
+                    }
+
                     await _cacheService.SetAsync("books", cacheKey, result, TimeSpan.FromHours(1));
                 }
 
