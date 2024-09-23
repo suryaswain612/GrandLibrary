@@ -14,6 +14,8 @@
 
     using MediatR;
 
+    using StackExchange.Redis;
+
     using Persistence.Context;
 
     using Domain.Entities;
@@ -23,11 +25,10 @@
     using Infrastructure.Services.Book;
     using Infrastructure.Services.Token;
     using Infrastructure.Services.Cache;
+    using Infrastructure.Services.Image;
     using Infrastructure.Services.Identity;
 
     using Application.Interfaces;
-
-    using StackExchange.Redis;
 
     public static class Startup
     {
@@ -63,9 +64,12 @@
                 };
             });
 
+            services.AddHttpClient<IImageCacheService, ImageCacheService>();
+
             services
                 .AddTransient<IUserInteractionService, UserInteractionService>()
-                .AddTransient<IBookService, BookService>();
+                .AddTransient<IBookService, BookService>()
+                .AddScoped<IImageCacheService, ImageCacheService>();
 
             return services;
         }
@@ -159,6 +163,5 @@
 
             return services;
         }
-
     }
 }
