@@ -3,52 +3,33 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    using Infrastructure.Services.Image;
+    using Application.Handlers.Image.Query;
 
     public class ImageController : ApiController
     {
-        private readonly IImageCacheService _imageCacheService;
-        private readonly ILogger<ImageController> _logger;
         private const int CACHE_DAYS = 7;
 
-        public ImageController(IImageCacheService imageCacheService, ILogger<ImageController> logger)
-        {
-            _imageCacheService = imageCacheService;
-            _logger = logger;
-        }
-
-        /// <summary>
-        /// Get a book cover image by its OpenLibrary cover ID
-        /// </summary>
         [HttpGet("cover/{coverId}")]
         public async Task<IActionResult> GetCoverImage(
             [FromRoute] int coverId,
             [FromQuery] string size = "M",
             CancellationToken cancellationToken = default)
         {
-            try
+            var result = await Mediator.Send(new GetImageQuery(coverId, size), cancellationToken);
+
+            if (!result.Success)
             {
-                var imageBytes = await _imageCacheService.GetCachedImageAsync(coverId, size, false, cancellationToken);
-                if (imageBytes == null)
-                {
-                    _logger.LogWarning("Cover image not found for ID {CoverId}", coverId);
-                    return NotFound();
-                }
-
-                var cacheDuration = CACHE_DAYS * 24 * 60 * 60;
-                var expirationDate = DateTimeOffset.UtcNow.AddDays(CACHE_DAYS);
-
-                Response.Headers["Cache-Control"] = $"public, max-age={cacheDuration}";
-                Response.Headers["Expires"] = expirationDate.ToString("R");
-                Response.Headers["ETag"] = $"W/\"{coverId}-{size}\"";
-
-                return File(imageBytes, "image/jpeg");
+                return NotFound();
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching cover image for ID {CoverId}", coverId);
-                return StatusCode(500, "Error fetching image");
-            }
+
+            var cacheDuration = CACHE_DAYS * 24 * 60 * 60;
+            var expirationDate = DateTimeOffset.UtcNow.AddDays(CACHE_DAYS);
+
+            Response.Headers["Cache-Control"] = $"public, max-age={cacheDuration}";
+            Response.Headers["Expires"] = expirationDate.ToString("R");
+            Response.Headers["ETag"] = $"W/\"{coverId}-{size}\"";
+
+            return File(result.Data, "image/jpeg");
         }
 
         /// <summary>

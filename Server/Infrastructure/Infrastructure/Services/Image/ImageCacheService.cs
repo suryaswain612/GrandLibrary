@@ -4,11 +4,7 @@ namespace Infrastructure.Services.Image
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Caching.Distributed;
 
-    public interface IImageCacheService
-    {
-        Task<byte[]> GetCachedImageAsync(int coverId, string size = "M", bool bypassCache = false, CancellationToken cancellationToken = default);
-        string GetLocalImageUrl(int coverId, string size = "M");
-    }
+    using Application.Interfaces;
 
     public class ImageCacheService : IImageCacheService
     {
