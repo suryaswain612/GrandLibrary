@@ -32,36 +32,25 @@
             return File(result.Data, "image/jpeg");
         }
 
-        /// <summary>
-        /// Get a book cover image as base64 string
-        /// </summary>
         [HttpGet("cover/{coverId}/base64")]
         public async Task<IActionResult> GetCoverImageBase64(
             [FromRoute] int coverId,
             [FromQuery] string size = "M",
             CancellationToken cancellationToken = default)
         {
-            try
+            var result = await Mediator.Send(
+                new GetBase64ImageQuery(coverId, size),
+                cancellationToken);
+
+            if (!result.Success)
             {
-                var imageBytes = await _imageCacheService.GetCachedImageAsync(coverId, size, false, cancellationToken);
-                if (imageBytes == null)
-                {
-                    _logger.LogWarning("Cover image not found for ID {CoverId}", coverId);
-                    return NotFound();
-                }
-
-                var base64Image = Convert.ToBase64String(imageBytes);
-
-                var cacheDuration = CACHE_DAYS * 24 * 60 * 60;
-                Response.Headers["Cache-Control"] = $"public, max-age={cacheDuration}";
-
-                return Ok(new { data = $"data:image/jpeg;base64,{base64Image}" });
+                return NotFound();
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching cover image for ID {CoverId}", coverId);
-                return StatusCode(500, "Error fetching image");
-            }
+
+            var cacheDuration = CACHE_DAYS * 24 * 60 * 60;
+            Response.Headers["Cache-Control"] = $"public, max-age={cacheDuration}";
+
+            return Ok(new { data = result.Data });
         }
 
         /// <summary>
