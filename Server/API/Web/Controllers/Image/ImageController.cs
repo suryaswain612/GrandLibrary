@@ -1,7 +1,6 @@
 ﻿namespace Web.Controllers.Image
 {
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
 
     using Application.Handlers.Image.Query;
 
@@ -53,24 +52,21 @@
             return Ok(new { data = result.Data });
         }
 
-        /// <summary>
-        /// Check if a cover image exists in the cache
-        /// </summary>
         [HttpHead("cover/{coverId}")]
         public async Task<IActionResult> CheckCoverImage(
             [FromRoute] int coverId,
             CancellationToken cancellationToken = default)
         {
-            try
+            var result = await Mediator.Send(
+                new CheckImageExistsQuery(coverId),
+                cancellationToken);
+
+            if (!result.Success)
             {
-                var imageBytes = await _imageCacheService.GetCachedImageAsync(coverId, "M", false, cancellationToken);
-                return imageBytes != null ? Ok() : NotFound();
+                return StatusCode(500);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error checking cover image for ID {CoverId}", coverId);
-                return StatusCode(500, "Error fetching image");
-            }
+
+            return result.Data ? Ok() : NotFound();
         }
     }
 }
