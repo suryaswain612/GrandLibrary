@@ -16,8 +16,6 @@ namespace Infrastructure.Services.Book
 
     using Models.Book;
 
-    using Infrastructure.Services.Image;
-
     public class BookService : IBookService
     {
         private readonly IOpenLibraryService _openLibraryService;
