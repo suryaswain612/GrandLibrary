@@ -79,6 +79,8 @@
         {
             builder.ConfigureKestrel((context, serverOptions) =>
             {
+                serverOptions.ListenAnyIP(8080);
+
                 serverOptions.ConfigureHttpsDefaults(options =>
                 {
                     options.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;

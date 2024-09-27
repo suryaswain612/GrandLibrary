@@ -71,6 +71,7 @@ export default defineConfig({
     }
   },
   build: {
+    outDir: 'dist',
     target: 'esnext',
     sourcemap: process.env.NODE_ENV !== 'production',
     minify: 'esbuild',
